@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Device frames — iPhone 16 Pro & MacBook Pro 14", pure CSS.
+   Everything scales with the wrapper width (container query units),
+   so set only the width:  <div class="iphone" style="--device-w: 280px">
+   ========================================================================== */
+
+/* ---------- iPhone ---------- */
+.iphone {
+  --device-w: 300px;
+  --edge-1: #8d8a86;          /* titanium tones (natural titanium) */
+  --edge-2: #d9d6d1;
+  --edge-3: #5d5b58;
+  container-type: inline-size;
+  width: var(--device-w);
+  position: relative;
+  flex: none;
+}
+.iphone--black {
+  --edge-1: #3b3b3d;
+  --edge-2: #77777a;
+  --edge-3: #1d1d1f;
+}
+.iphone--desert {
+  --edge-1: #a8927d;
+  --edge-2: #e3d3c2;
+  --edge-3: #6e5d4e;
+}
+
+.iphone__body {
+  position: relative;
+  width: 100cqw;
+  aspect-ratio: 71.5 / 149.6;
+  border-radius: 16.6cqw;
+  padding: 1.15cqw;                                   /* titanium band */
+  background:
+    linear-gradient(135deg, var(--edge-2) 0%, var(--edge-1) 18%, var(--edge-3) 50%, var(--edge-1) 82%, var(--edge-2) 100%);
+  box-shadow:
+    inset 0 0 0 0.25cqw rgba(255,255,255,.18),
+    inset 0 0 0.6cqw rgba(0,0,0,.45),
+    0 1.2cqw 2cqw rgba(0,0,0,.18),
+    0 6cqw 12cqw -2cqw rgba(0,0,0,.35),
+    0 16cqw 30cqw -8cqw rgba(0,0,0,.35);
+}
+
+.iphone__bezel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 15.5cqw;
+  background: #050505;
+  padding: 3.15cqw;
+  box-shadow: inset 0 0 0 0.35cqw #1a1a1a;
+}
+
+.iphone__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12.6cqw;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+.iphone__screen > img,
+.iphone__screen > video,
+.iphone__screen > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Dynamic Island */
+.iphone__screen::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 2.9cqw;
+  left: 50%;
+  width: 31cqw;
+  height: 9.1cqw;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: #000;
+  box-shadow: 0 0 0 0.2cqw rgba(255,255,255,.04);
+}
+/* very soft glass reflection */
+.iphone__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%);
+}
+.iphone--no-glare .iphone__screen::after { display: none; }
+
+/* hardware buttons */
+.iphone__btn {
+  position: absolute;
+  width: 1.05cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(90deg, var(--edge-3), var(--edge-1) 55%, var(--edge-2));
+}
+.iphone__btn--action { left: -0.7cqw; top: 22.5%; height: 6.5%; }
+.iphone__btn--vol-up { left: -0.7cqw; top: 31.5%; height: 10.5%; }
+.iphone__btn--vol-dn { left: -0.7cqw; top: 44%;   height: 10.5%; }
+.iphone__btn--power  { right: -0.7cqw; top: 33%;  height: 15.5%;
+  background: linear-gradient(270deg, var(--edge-3), var(--edge-1) 55%, var(--edge-2)); }
+.iphone__btn--camera { right: -0.45cqw; top: 62%; height: 8.5%; width: 0.7cqw;
+  background: linear-gradient(270deg, #2a2a2a, #6b6b6b); }
+
+/* ---------- MacBook Pro ---------- */
+.macbook {
+  --device-w: 900px;
+  container-type: inline-size;
+  width: var(--device-w);
+  position: relative;
+  flex: none;
+}
+
+.macbook__lid {
+  position: relative;
+  width: 88.6cqw;
+  margin: 0 auto;
+  border-radius: 3.1cqw 3.1cqw 0.6cqw 0.6cqw;
+  padding: 0.32cqw;                                   /* aluminium edge */
+  background: linear-gradient(180deg, #c9cacd, #a7a8ab 40%, #8f9093);
+  box-shadow: 0 0 0 0.08cqw rgba(0,0,0,.25);
+}
+.macbook__bezel {
+  position: relative;
+  border-radius: 2.8cqw 2.8cqw 0.4cqw 0.4cqw;
+  background: #060606;
+  padding: 1.55cqw 1.45cqw 2.1cqw;
+  box-shadow: inset 0 0 0 0.12cqw #1c1c1c;
+}
+.macbook__screen {
+  position: relative;
+  aspect-ratio: 3024 / 1964;
+  overflow: hidden;
+  border-radius: 1.05cqw 1.05cqw 0 0;
+  background: #000;
+  isolation: isolate;
+}
+.macbook__screen > img,
+.macbook__screen > video,
+.macbook__screen > picture > img,
+.macbook__screen > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  object-position: top center;
+}
+/* camera notch */
+.macbook__bezel::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  width: 9.4cqw;
+  height: 2.75cqw;
+  transform: translateX(-50%);
+  background: #060606;
+  border-radius: 0 0 0.9cqw 0.9cqw;
+}
+.macbook__bezel::after {             /* camera lens */
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 0.85cqw;
+  left: 50%;
+  width: 0.55cqw;
+  height: 0.55cqw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2d3340, #0b0c10 70%);
+}
+.macbook__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 42%);
+}
+
+.macbook__base {
+  position: relative;
+  width: 100cqw;
+  height: 2.5cqw;
+  margin-top: -0.05cqw;
+  border-radius: 0.3cqw 0.3cqw 3.2cqw 3.2cqw / 0.3cqw 0.3cqw 2cqw 2cqw;
+  background:
+    linear-gradient(180deg, #f2f3f5 0%, #d4d5d9 14%, #b5b6ba 45%, #8e8f93 80%, #6a6b6f 100%);
+  box-shadow:
+    0 2.2cqw 3.6cqw -1.2cqw rgba(0,0,0,.55),
+    0 5cqw 9cqw -3cqw rgba(0,0,0,.35);
+}
+/* thumb scoop */
+.macbook__base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 15cqw;
+  height: 0.75cqw;
+  transform: translateX(-50%);
+  border-radius: 0 0 1.4cqw 1.4cqw;
+  background: linear-gradient(180deg, #8d8e92, #b9babe);
+}
+
+/* ---------- live-scroll screen content (for long page screenshots) ---------- */
+.screen-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.screen-scroll > img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translateY(calc(var(--screen-progress, 0) * -1 * (100% - var(--screen-h, 100%))));
+  will-change: transform;
+}

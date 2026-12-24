@@ -1,0 +1,529 @@
+/* ==========================================================================
+   ab-gloed, Wayland case page.
+   Rhythm: paper (the story) > night (how the game works, the wine chain you
+   scroll through) > paper (lists, tutorial, choice) > night (all 43 buildings) >
+   paper (the design system, AI, result). Each change of ground is a short
+   sunset in the warm family (paper, glow, haze, mid, ember, night).
+   The game's own UI (English, Inter) only appears inside .game-ui.
+   ========================================================================== */
+
+/* ---------- the game's typeface, scoped to the game's own UI ---------- */
+@font-face {
+  font-family: "Wayland Inter";
+  src: url("../img/wayland/inter/inter-regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Wayland Inter";
+  src: url("../img/wayland/inter/inter-semibold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+.game-ui {
+  font-family: "Wayland Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-stretch: normal;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* ---------- hero ---------- */
+.w-hero figcaption {
+  margin-top: 26px; max-width: 340px;
+  font-size: var(--step--1); line-height: 1.45; text-align: center;
+  color: var(--fg-2, var(--ink-2));
+}
+
+/* ---------- night sections: the game's own buildings stand on both edges ----------
+   One strip of silhouettes (_lab/skyline/skyline.py), used as a mask: dark against
+   the paper at the top, paper against the dark at the bottom. */
+.w-nacht {
+  --sky: url("../img/wayland/lucht-land.webp"); --sky-w: 3889; --sky-h: 210;
+  --sky-s: clamp(.34px, .12px + .024vw, .62px);
+  position: relative;
+  margin-top: calc(var(--space-m) + var(--sky-h) * var(--sky-s));
+  padding-top: var(--space-l);
+  padding-bottom: calc(var(--space-l) + var(--sky-h) * var(--sky-s));
+  background: var(--night);
+  color: var(--on-night);
+  --fg-2: var(--on-night-2); --link: var(--on-night); --link-hover: var(--glow);
+  --focus: var(--glow); --rule-c: rgba(245, 239, 233, .22);
+}
+.w-hal { --sky: url("../img/wayland/lucht-stad.webp"); --sky-w: 3630; --sky-h: 257; }
+.w-nacht::before, .w-nacht::after {
+  content: ""; position: absolute; inset-inline: 0; pointer-events: none;
+  height: calc(var(--sky-h) * var(--sky-s));
+  -webkit-mask: var(--sky) 0 100% / calc(var(--sky-w) * var(--sky-s)) 100% repeat-x;
+  mask: var(--sky) 0 100% / calc(var(--sky-w) * var(--sky-s)) 100% repeat-x;
+}
+.w-nacht::before { bottom: calc(100% - 2px); background: var(--night); }
+.w-nacht::after { bottom: -1px; background: var(--gloed-ground); -webkit-mask-position-x: 46%; mask-position: 46% 100%; }
+.w-nacht + .chapter { padding-top: var(--space-m); }
+.w-nacht h2 { font-size: var(--step-3); letter-spacing: -0.025em; max-width: 14em; }
+.w-nacht .prose { margin-top: clamp(20px, 2.4vw, 32px); }
+.w-nacht figcaption {
+  margin-top: 18px; max-width: 40em;
+  font-size: var(--step--1); line-height: 1.45; color: var(--on-night-2);
+}
+.w-keten__intro, .w-hal__intro { grid-column: 1 / span 7; }
+
+/* ==========================================================================
+   THE CHAIN: a sticky stage, four steps scroll past it
+   ========================================================================== */
+.w-scrolly {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: var(--space-m);
+}
+.w-stage {
+  grid-column: 5 / -1; grid-row: 1;
+  position: sticky; top: 0;
+  height: 100svh; min-height: 560px;
+  display: flex; align-items: center; justify-content: center;
+}
+.w-stage__box {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, calc(100svh - 72px), 880px);
+  aspect-ratio: 1;
+}
+.w-stage__art { position: absolute; inset: 0; }
+.w-stage__road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.w-road { fill: none; stroke: #3a2a24; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.w-road__line { fill: none; stroke: rgb(245 239 233 / .3); stroke-width: 2; stroke-dasharray: 10 12; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the buildings, each on its own layer (left, top and width in stage units) */
+.w-bld {
+  position: absolute; overflow: visible; aspect-ratio: 1; height: auto;
+  left: calc(var(--l) / 6 * 1%); top: calc(var(--t) / 6 * 1%); width: calc(var(--w) / 6 * 1%);
+}
+.w-bld--vineyard { --l: -12; --t: -72; --w: 320; }
+.w-bld--winery { --l: 262; --t: 28; --w: 350; }
+.w-bld--winebar { --l: -16; --t: 238; --w: 318; }
+
+/* the vehicles and the chips: placed with transform only, so nothing shifts */
+.w-rit, .w-pill {
+  --at: translate(calc(var(--x) / 600 * 100cqw), calc(var(--y) / 600 * 100cqw));
+  position: absolute; left: 0; top: 0;
+}
+.w-rit { width: calc(var(--w) / 6 * 1%); aspect-ratio: 1; }
+.w-rit__art { display: block; width: 100%; height: 100%; overflow: visible; }
+.w-rit--van { --x: 328; --y: 347; --w: 128; transform: var(--at) translate(-50%, -70%); }
+.w-rit--truck { --x: 318; --y: 494; --w: 158; transform: var(--at) translate(-50%, -66%); }
+.w-rit--truck .w-rit__art { transform: scaleX(-1); }
+
+/* the game's own chips, drawn over the stage in its dark style */
+.w-pill {
+  z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  background: #1a212b;
+  color: #eef1f5;
+  font-size: 16px; line-height: 20px; font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgb(238 241 245 / .12);
+}
+.w-pill img { width: 28px; height: 28px; }
+.w-pill--grapes { --x: 328; --y: 397; transform: var(--at) translate(-50%, -50%); }
+.w-pill--wine { --x: 318; --y: 548; transform: var(--at) translate(-50%, -50%); }
+.w-pill--pomace { --x: 600; --y: 128; transform: var(--at) translate(-100%, -50%); }
+.w-pill--sales {
+  --x: 600; --y: 588;
+  transform: var(--at) translate(-100%, -100%);
+  flex-direction: column; align-items: flex-start; gap: 4px;
+  /* a fixed width and a fixed left edge, so nothing moves while it counts */
+  width: 212px; padding: 12px 16px;
+}
+.w-sales__amount { font-size: 28px; line-height: 34px; color: #5fd39a; }
+.w-sales__sub { font-weight: 400; }
+/* without JS: the last step, with the wine already sold */
+.w-scrolly:not(.is-js) :is(.w-pill--grapes, .w-pill--wine) { display: none; }
+.w-scrolly.is-js .w-pill { opacity: 0; }
+.w-scrolly.is-js :is(.w-rit, .w-pill) { will-change: transform, opacity; }
+
+/* steps: the one beside the stage is lit, the others wait */
+.w-steps {
+  grid-column: 1 / span 4; grid-row: 1;
+  list-style: none;
+  padding-block: 22svh 30svh;
+}
+.w-step {
+  min-height: 58svh;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.w-step > * { padding-left: 22px; border-left: 2px solid rgb(245 239 233 / .16); }
+.w-step h3 { font-size: var(--step-2); letter-spacing: -0.02em; padding-bottom: 14px; }
+.w-step p { font-size: var(--step-text); line-height: 1.6; max-width: 26em; color: var(--on-night-2); }
+.w-scrolly.is-js .w-step h3 { color: var(--on-night-2); }
+.w-scrolly.is-js .w-step.is-active > * { border-left-color: var(--glow); }
+.w-scrolly.is-js .w-step.is-active h3,
+.w-scrolly.is-js .w-step.is-active p { color: var(--on-night); }
+
+/* the illustrations' own life (data from the game's motion file), only while
+   the stage is on screen and only if motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .w-step > *, .w-step h3, .w-step p { transition: color var(--dur-3) var(--ease-productive), border-color var(--dur-3) var(--ease-productive); }
+
+  .is-live .anim-smoke { animation: w-smoke 2.4s linear infinite; }
+  .is-live .anim-sway { transform-origin: 42.5px 17.3px; animation: w-sway 3s ease-in-out infinite alternate; }
+  .is-live [class*="anim-person"] { animation: w-bob 1.6s ease-in-out infinite alternate; }
+  .is-live .anim-person-2, .is-live .anim-person-5 { animation-delay: -.27s; }
+  .is-live .anim-person-3, .is-live .anim-person-6 { animation-delay: -.54s; }
+  .is-live .anim-glow { animation: w-glow 2s ease-in-out infinite; }
+  .is-driving .w-bld .anim { animation-play-state: paused; }
+}
+@keyframes w-smoke { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+@keyframes w-sway { from { transform: skewY(-3deg); } to { transform: skewY(5deg); } }
+@keyframes w-bob { from { transform: translateY(0); } to { transform: translateY(-1px); } }
+@keyframes w-glow { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+
+/* ---------- deeper chains: the pizza ---------- */
+.w-diep { margin-top: var(--space-l); row-gap: var(--space-m); align-items: center; }
+.w-diep__text { grid-column: 1 / span 5; }
+.w-diep__title { font-size: var(--step-2); letter-spacing: -0.02em; max-width: 16em; }
+.w-diep__chain { grid-column: 6 / -1; }
+
+.w-pizza {
+  --node: clamp(52px, 5.6vw, 84px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(36px, .8fr) minmax(0, 1fr) minmax(36px, .8fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 22px) clamp(4px, .8vw, 12px);
+  padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2.2vw, 32px);
+  border-radius: 18px;
+  background: #211410;
+}
+.w-pizza__row { display: contents; }
+.w-node {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 0; text-align: center;
+  font-size: var(--step--1); line-height: 1.2; font-weight: 600;
+  color: var(--on-night);
+}
+.w-node img { width: var(--node); height: var(--node); }
+.w-node > span { hyphens: manual; }
+
+.w-arrow {
+  position: relative; align-self: start;
+  height: var(--node);
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0;
+}
+.w-arrow::before {
+  content: ""; position: absolute; left: 4px; right: 8px; top: 50%;
+  height: 2px; margin-top: -1px; border-radius: 1px;
+  background: rgb(245 239 233 / .32);
+}
+.w-arrow::after {
+  content: ""; position: absolute; right: 2px; top: 50%;
+  width: 0; height: 0; margin-top: -6px;
+  border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: rgb(245 239 233 / .5);
+}
+.w-arrow img {
+  position: relative; z-index: 1;
+  width: clamp(30px, 3vw, 44px); height: clamp(30px, 3vw, 44px);
+  padding: 3px;
+  /* the disc is an image on purpose: a round clip or gradient costs the browser
+     one 100 ms frame the first time, in the middle of the chain above */
+  background: url("../img/wayland/schijf.webp") center / 100% 100% no-repeat;
+}
+.w-arrow--long { grid-column: 2 / 5; }
+.w-pizza__end {
+  grid-column: 5; grid-row: 1 / 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  padding-left: clamp(4px, .8vw, 12px);
+  border-left: 2px solid rgb(245 239 233 / .32);
+}
+.w-pizza__end .w-node { --node: clamp(64px, 6.6vw, 100px); }
+.w-arrow--down { height: auto; padding-block: 8px; align-self: center; }
+.w-arrow--down::before { left: 50%; right: auto; top: 0; bottom: 10px; width: 2px; height: auto; margin: 0 0 0 -1px; }
+.w-arrow--down::after { right: auto; left: 50%; top: auto; bottom: 0; margin: 0 0 0 -6px; border-width: 10px 6px 0; border-color: rgb(245 239 233 / .5) transparent transparent; }
+.w-pizza__loop {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 12px;
+  padding-top: 14px; border-top: 1px solid rgb(245 239 233 / .12);
+  font-size: var(--step--1); line-height: 1.4; color: var(--on-night-2);
+}
+.w-pizza__loop img { width: 36px; height: 36px; flex: none; }
+
+/* ==========================================================================
+   TWO DESIGN CHOICES, each between its before and after
+   ========================================================================== */
+.wissel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "voor note na";
+  align-items: center;
+  column-gap: var(--col-gap);
+}
+.wissel + .wissel { margin-top: var(--space-m); }
+.wissel__phone { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.wissel__phone:first-child { grid-area: voor; }
+.wissel__phone:last-child { grid-area: na; }
+.wissel__phone .iphone { --device-w: clamp(190px, 19vw, 272px); }
+/* this older screenshot is wider than the frame: show all of it, under the island */
+.wissel__phone .iphone__screen > .is-heel { object-fit: contain; object-position: bottom; background: #1a222d; }
+.wissel__date { font-weight: 640; font-size: var(--step-0); }
+.wissel__note {
+  grid-area: note;
+  display: flex; flex-direction: column; gap: 14px;
+  max-width: 26em; justify-self: center;
+}
+.wissel__nr { font-size: var(--step-0); color: var(--fg-2, var(--ink-2)); }
+.wissel__keuze { font-weight: 660; font-size: var(--step-2); line-height: 1.16; letter-spacing: -0.02em; }
+.wissel__after { font-size: var(--step-text); line-height: 1.55; color: var(--fg-2, var(--ink-2)); }
+
+.w-regels { margin-top: var(--space-s); }
+.w-regels .chapter__sub { margin-top: 0; }
+
+/* ==========================================================================
+   TUTORIAL: the amber glow breathes like in the game
+   ========================================================================== */
+.w-gloed { display: flex; flex-direction: column; align-items: center; }
+.w-gloed .iphone { --device-w: clamp(240px, 24vw, 320px); }
+.w-gloed figcaption {
+  margin-top: 24px; max-width: 320px; text-align: center;
+  font-size: var(--step--1); line-height: 1.45; color: var(--fg-2, var(--ink-2));
+}
+.w-gloed__halo {
+  position: absolute; z-index: 2; pointer-events: none;
+  left: 80.8%; top: 54%; width: 26%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 194 77 / .5) 0%, rgb(255 176 32 / .22) 50%, rgb(255 176 32 / 0) 100%);
+  mix-blend-mode: screen;
+  opacity: .7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .w-gloed__halo { animation: w-breathe 1.6s ease-in-out infinite alternate; }
+}
+@keyframes w-breathe {
+  from { opacity: .3; transform: translate(-50%, -50%) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ==========================================================================
+   THE HALL: every building on the dark ground, no boxes.
+   43 = 5 rows of 7 (farms, factories, shops) + 2 rows with six more and the
+   airport and the seaport at double size, so the last row is always full.
+   ========================================================================== */
+.w-hal__grid {
+  --lift: clamp(18px, 2.2vw, 34px);
+  list-style: none;
+  display: grid; grid-auto-flow: row dense;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(24px, 2.6vw, 40px) clamp(8px, 1vw, 16px);
+  margin-top: var(--space-m);
+  padding-bottom: var(--lift);
+}
+.w-kaart { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
+.w-kaart img { width: 100%; height: auto; aspect-ratio: 1; }
+.w-kaart--groot { grid-column: span 2; grid-row: span 2; }
+.w-kaart__naam { margin-top: 2px; font-size: var(--step--1); line-height: 1.25; font-weight: 640; color: var(--on-night); }
+.w-kaart__soort { margin-top: 3px; font-size: var(--step--1); line-height: 1.25; color: var(--on-night-2); }
+
+/* staggered arrival (js/wayland.js arms it only below the fold) */
+@media (prefers-reduced-motion: no-preference) {
+  .w-hal__grid.is-armed .w-kaart {
+    transition: opacity 560ms var(--ease-productive) var(--d, 0ms), transform 720ms var(--ease-expressive) var(--d, 0ms);
+  }
+  .w-hal__grid.is-armed .w-kaart:not(.is-in) { opacity: 0; transform: translateY(36px) scale(.94); }
+}
+@media (min-width: 1101px) {
+  /* every other column stands a little lower */
+  .w-kaart:is(:nth-child(7n+2), :nth-child(7n+4), :nth-child(7n+6)):nth-child(-n+35),
+  .w-kaart:nth-child(37), .w-kaart--groot, .w-kaart:nth-child(42) { translate: 0 var(--lift); }
+}
+
+/* ==========================================================================
+   THE STYLE GUIDE, from the game's tokens
+   ========================================================================== */
+.stijl { --game-paper: #f6f3ec; --game-ink: #17202b; --game-ink-2: #4e5a68; }
+
+.stijl__blok {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: 20px;
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(20px, 2.4vw, 32px);
+}
+.stijl__blok > h3 { grid-column: 1 / span 3; font-size: var(--step-2); letter-spacing: -0.02em; }
+.stijl__inhoud { grid-column: 4 / -1; min-width: 0; }
+.stijl__tekst, .stijl__noot { font-size: var(--step-text); line-height: 1.62; max-width: 34em; }
+.stijl__noot { margin-top: 24px; color: var(--fg-2, var(--ink-2)); }
+
+/* colour roles, light and dark */
+.tokens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+.tokens > div { position: relative; min-height: 92px; padding: 18px 0 18px 128px; border-top: 1px solid var(--rule); }
+.tokens > div:nth-child(-n+2) { border-top: 2px solid var(--ink); }
+.tokens dt { font-weight: 650; font-size: var(--step-0); line-height: 1.3; }
+.tokens dd { margin-top: 2px; font-size: var(--step--1); line-height: 1.4; }
+.tokens__hex { color: var(--fg-2, var(--ink-2)); font-variant-numeric: tabular-nums lining-nums; }
+.tokens__chips { position: absolute; left: 0; top: 20px; display: flex; gap: 6px; }
+.tokens__chips span { display: block; width: 52px; height: 52px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(28 15 9 / .14); }
+
+/* the type scale, on the game's own paper */
+.specimen {
+  width: 100%; margin-top: 28px;
+  border-collapse: separate; border-spacing: 0;
+  background: var(--game-paper); color: var(--game-ink);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.specimen td { padding: 14px clamp(14px, 2vw, 28px); vertical-align: baseline; border-top: 1px solid #e3ddd2; font-size: var(--step--1); line-height: 1.35; }
+.specimen tr:first-child td { border-top: 0; padding-top: 22px; }
+.specimen tr:last-child td { padding-bottom: 22px; }
+.specimen td:nth-child(2) { color: var(--game-ink); }
+.specimen td:nth-child(3) { color: var(--game-ink-2); text-align: right; white-space: nowrap; }
+.specimen td.sp { color: var(--game-ink); white-space: nowrap; }
+.specimen td.sp--display { font-size: 56px; line-height: 68px; font-weight: 600; }
+.specimen td.sp--title { font-size: 40px; line-height: 52px; font-weight: 600; }
+.specimen td.sp--section { font-size: 32px; line-height: 44px; font-weight: 600; }
+.specimen td.sp--body { font-size: 28px; line-height: 40px; font-weight: 400; }
+.specimen td.sp--secondary { font-size: 24px; line-height: 32px; font-weight: 400; color: var(--game-ink-2); }
+.specimen td.sp--label { font-size: 22px; line-height: 28px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--game-ink-2); }
+
+/* money, always the same notation */
+.geld { margin-top: var(--space-m); }
+.geld__rij {
+  margin-top: 22px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.geld__rij > div {
+  display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px;
+  padding: 16px 18px 18px;
+  border-radius: 12px;
+  background: var(--game-paper);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.geld__rij dt { font-size: var(--step--1); line-height: 1.35; color: var(--fg-2, var(--ink-2)); }
+.geld__rij dd { font-size: 32px; line-height: 38px; font-weight: 600; color: var(--game-ink); }
+
+/* drawings, not line icons */
+.tegels {
+  margin-top: 28px; list-style: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.tegels li {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 14px 16px 18px;
+  border-radius: 12px;
+  background: #fff; color: var(--game-ink);
+  box-shadow: 0 0 0 1px var(--rule);
+  font-size: 18px; line-height: 24px; font-weight: 600;
+}
+.tegels img { width: 72px; height: 72px; margin: 0 0 10px -4px; }
+.tegels__sub { font-size: 15px; line-height: 20px; font-weight: 400; color: var(--game-ink-2); }
+
+.dagnacht { margin-top: var(--space-m); }
+.dagnacht__paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dagnacht__paar > div { border-radius: 16px; padding: 4% 8%; }
+.dagnacht__dag { background: var(--game-paper); box-shadow: 0 0 0 1px var(--rule); }
+.dagnacht__nacht { background: #10151c; }
+.dagnacht img { width: 100%; height: auto; }
+
+/* ---------- result ---------- */
+.result__store { min-width: 0; }
+.w-icoon { display: flex; align-items: center; gap: clamp(18px, 2vw, 28px); margin-top: var(--space-m); }
+.w-icoon img {
+  width: clamp(96px, 9vw, 132px); height: auto; flex: none; border-radius: 22%;
+}
+.w-icoon p { font-size: var(--step-text); line-height: 1.55; max-width: 24em; }
+
+/* ==========================================================================
+   NARROW SCREENS
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .w-hal__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .w-kaart--hq_tower { grid-column: span 2; }
+  .w-kaart--hq_tower img { width: 50%; }
+  .tokens { grid-template-columns: minmax(0, 1fr); }
+  .tokens > div:nth-child(2) { border-top-width: 1px; border-top-color: var(--rule); }
+  .geld__rij, .tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .w-diep__text { grid-column: 1 / span 12; }
+  .w-diep__chain { grid-column: 1 / span 12; max-width: 760px; }
+}
+
+@media (max-width: 880px) {
+  /* the stage stays at the top, the steps scroll under it */
+  .w-scrolly { display: block; }
+  .w-stage {
+    z-index: 1;
+    height: 54svh; min-height: 0;
+    padding-block: 8px;
+    background: var(--night);
+    box-shadow: 0 18px 24px -6px var(--night);
+  }
+  .w-stage__box { width: min(100%, calc(54svh - 16px)); }
+  .w-steps { padding-block: 6svh 22svh; }
+  .w-step { min-height: 40svh; }
+  .w-step > * { padding-left: 16px; }
+  .w-pill { font-size: 15px; line-height: 18px; padding: 5px 10px 5px 6px; gap: 6px; border-radius: 10px; }
+  .w-pill img { width: 22px; height: 22px; }
+  .w-pill--pomace { --y: 34; }
+  .w-pill--sales { --y: 642; width: 188px; padding: 8px 12px; gap: 2px; }
+  .w-sales__amount { font-size: 22px; line-height: 26px; }
+
+  .w-pizza {
+    --node: clamp(44px, 12vw, 64px);
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1.1fr);
+    padding: 18px 10px; column-gap: 4px;
+  }
+  .w-node { font-size: 15px; }
+  .w-pizza__end .w-node { --node: clamp(52px, 14vw, 72px); }
+  .w-arrow:not(.w-arrow--long, .w-arrow--down) { justify-content: flex-start; }
+  .w-arrow img { width: 26px; height: 26px; padding: 2px; }
+  .w-arrow:not(.w-arrow--down)::before { left: 2px; right: 6px; }
+  .w-arrow:not(.w-arrow--down)::after { border-width: 5px 0 5px 7px; margin-top: -5px; right: 0; }
+
+  .wissel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "voor na" "note note";
+    row-gap: 28px; column-gap: 16px;
+  }
+  .wissel__phone .iphone { --device-w: min(41vw, 220px); }
+  .wissel__note { justify-self: start; }
+
+  .w-hal__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 8px; }
+  .w-kaart--hq_tower { grid-column: auto; }
+  .w-kaart--hq_tower img { width: 100%; }
+  .w-kaart--seaport { grid-column: 1 / -1; grid-row: auto; }
+
+  .stijl__blok { grid-template-columns: minmax(0, 1fr); }
+  .stijl__blok > h3, .stijl__inhoud { grid-column: 1 / -1; }
+  .specimen, .specimen tbody, .specimen tr, .specimen td { display: block; }
+  .specimen tr { padding: 16px 18px; border-top: 1px solid #e3ddd2; }
+  .specimen tr:first-child { border-top: 0; }
+  .specimen td, .specimen tr:first-child td, .specimen tr:last-child td { padding: 0; border: 0; text-align: left; }
+  .specimen td:nth-child(2) { margin-top: 6px; }
+  .specimen td:nth-child(3) { display: inline; }
+  .specimen td:nth-child(2) { display: inline; }
+  .specimen td:nth-child(2)::after { content: ", "; }
+  .specimen td.sp { display: block; white-space: normal; margin-bottom: 4px; }
+  .specimen td.sp--display { font-size: 44px; line-height: 52px; }
+  .specimen td.sp--title { font-size: 32px; line-height: 40px; }
+  .specimen td.sp--section { font-size: 26px; line-height: 34px; }
+  .specimen td.sp--body { font-size: 22px; line-height: 30px; }
+  .specimen td.sp--secondary { font-size: 19px; line-height: 26px; }
+  .specimen td.sp--label { font-size: 17px; line-height: 22px; }
+  .geld__rij dd { font-size: 26px; line-height: 32px; }
+  .w-icoon { align-items: flex-start; }
+}
+
+@media (max-width: 420px) {
+  .tokens > div { padding-left: 112px; }
+  .tokens__chips span { width: 46px; height: 46px; }
+  .tegels li { padding: 12px 12px 14px; }
+  .tegels img { width: 60px; height: 60px; }
+  .wissel__phone .iphone { --device-w: 41vw; }
+}
+
+@media (forced-colors: active) {
+  .w-pill, .w-pizza { border: 1px solid CanvasText; }
+  .w-step.is-active > * { border-left-color: Highlight; }
+}

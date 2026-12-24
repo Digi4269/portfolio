@@ -1,0 +1,34 @@
+/* SENSA case page, loaded after sensa.css: a selection of the magazine, as asked by
+   Stichting Bestaanskracht (teasers, not everything). Pictures: _lab/sensa-versies/. */
+
+/* ---------- closed pages stay in the map, faint and flat ---------- */
+.chapters__bar { cursor: default; }
+.chapters__slot.is-open { cursor: pointer; }
+.chapters__slot.is-closed, .chapters__slot.is-closed.is-lit { opacity: .3; transform: scaleY(.36); }
+.chapters__slot.is-open.is-chapter { opacity: .75; }
+.chapters__slot.is-open.is-lit { opacity: 1; }
+.chapters__slot.is-closed:not(.is-chapter) { opacity: .7; }
+
+/* ---------- a page with a card on it ---------- */
+.stuk { position: relative; }
+.stuk img { display: block; height: auto; }
+.stuk__zacht { width: 100%; box-shadow: var(--shadow-object); }
+.stuk__scherp { position: absolute; box-shadow: var(--shadow-object); }
+
+/* ---------- from the page picture to the wide picture as much room as between two chapters ---------- */
+#horloge .chapter__wide { margin-top: calc(var(--space-l) - var(--space-m)); }
+
+/* ---------- one readable part of a page, growing from their real size and place on the page ---------- */
+.kaart--antwoord, .kaart--concept { width: min(100%, 420px); }
+.kaart .stuk__scherp { max-width: none; transform-origin: 0 0; }
+.kaart.is-waiting .stuk__scherp { transform: translate(var(--x), var(--y)) scale(var(--s)); box-shadow: 0 0 0 rgb(0 0 0 / 0); }
+.kaart--antwoord .stuk__scherp { width: 100%; left: -18%; top: 27%; --x: 23.02%; --y: 7.50%; --s: 0.4338; }
+.kaart--concept .stuk__scherp { width: 119%; left: -9.5%; top: 25%; --x: 12.20%; --y: 9.45%; --s: 0.7559; }
+.kaart--kern .stuk__scherp { width: 56%; left: 49%; top: 51.5%; --x: 5.45%; --y: 11.45%; --s: 0.8174; }
+@media (max-width: 880px) {
+  .kaart--antwoord, .kaart--concept { width: min(84%, 420px); margin-inline: auto; }
+  .kaart--antwoord .stuk__scherp { width: 112%; left: -8%; --x: 11.63%; --y: 6.69%; --s: 0.3873; }
+  /* the spread is small here: its card grows out of the page and comes to lie under it */
+  .kaart--kern .stuk__scherp { position: relative; width: 100%; left: 0; top: auto; margin-top: -5%; --x: 52.05%; --y: -66.18%; --s: 0.4578; }
+}
+@media (prefers-reduced-motion: no-preference) { .kaart .stuk__scherp { transition: transform 1400ms cubic-bezier(.3, .1, .2, 1), box-shadow 1400ms linear; } }

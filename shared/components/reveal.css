@@ -1,0 +1,54 @@
+/* ==========================================================================
+   reveal.css — no-motion-first reveal.
+   Nothing is hidden unless html.js-motion is set (reveal.js does that only
+   when motion is allowed) AND the media query below matches. Without JS,
+   or with reduced motion, every [data-reveal] element is simply visible.
+
+   Values: data-reveal (= "up"), "fade", "clip", "scale".
+   Stagger: style="--i:2"  (delay = --i × --reveal-stagger)
+   Tuning:  --reveal-distance (24px), --reveal-stagger (70ms),
+            --reveal-duration (var(--dur-4, 560ms))
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion [data-reveal] {
+    transition-property: opacity, transform;
+    transition-duration: var(--reveal-duration, var(--dur-4, 560ms));
+    transition-timing-function: var(--ease-enter, cubic-bezier(0, 0, 0.3, 1));
+    transition-delay: calc(var(--i, 0) * var(--reveal-stagger, 70ms));
+  }
+
+  html.js-motion [data-reveal]:not(.is-in) { opacity: 0; }
+
+  html.js-motion [data-reveal=""]:not(.is-in),
+  html.js-motion [data-reveal="up"]:not(.is-in) {
+    transform: translateY(var(--reveal-distance, 24px));
+  }
+
+  html.js-motion [data-reveal="scale"]:not(.is-in) {
+    transform: scale(.96);
+  }
+
+  /* clip: a wipe from the top edge down, for media; no fade.
+     Done with a mask, not clip-path: IntersectionObserver treats a fully
+     clipped element as invisible, so it would never be revealed. */
+  html.js-motion [data-reveal="clip"] {
+    -webkit-mask-image: linear-gradient(#000, #000);
+            mask-image: linear-gradient(#000, #000);
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+    transition-property: -webkit-mask-size, mask-size;
+    transition-timing-function: var(--ease-expressive, cubic-bezier(0.4, 0.14, 0.3, 1));
+  }
+  html.js-motion [data-reveal="clip"]:not(.is-in) {
+    opacity: 1;
+    -webkit-mask-size: 100% 0%;
+            mask-size: 100% 0%;
+  }
+}
+
+@media print {
+  [data-reveal] { opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
+}

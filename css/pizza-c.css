@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Wayland case page, version C of the pizza chain (the default):
+   the diagram of version A with the products travelling along its lines.
+   js/pizza-c.js adds .is-moving when it runs.
+   ========================================================================== */
+.pizza-c .w-pizza { position: relative; isolation: isolate; }
+.pizza-c .w-node { position: relative; z-index: 2; }
+.pizza-c .w-node > img { will-change: transform; }
+.is-moving .w-arrow img { visibility: hidden; }
+
+.pc-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pc-item {
+  position: absolute; left: 0; top: 0;
+  width: clamp(30px, 3vw, 44px); height: clamp(30px, 3vw, 44px); padding: 3px;
+  background: url("../img/wayland/schijf.webp") center / 100% 100% no-repeat;
+  transform: scale(0); will-change: transform;
+}
+/* the last stretch, from the line into the kitchen */
+.pc-stub { position: absolute; left: 0; top: 0; height: 2px; background: rgb(245 239 233 / .32); }
+
+
+@media (max-width: 880px) {
+  .pc-item { width: 26px; height: 26px; padding: 2px; }
+}

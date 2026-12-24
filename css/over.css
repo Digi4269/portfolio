@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Over mij, page-only styles (ab-gloed).
+   Paper, with one warm block in the middle: the marathon. Photos have a
+   crisp edge and a quiet neutral shadow, no coloured light on or around them.
+   Without scripts, or with reduced motion, every part is a finished still.
+   ========================================================================== */
+
+.page-about {
+  --photo-shadow: 0 1px 2px rgb(24 20 18 / .10), 0 12px 28px -14px rgb(24 20 18 / .30);
+}
+
+/* ---------- top ---------- */
+.about-top { padding-bottom: 0; }
+/* the portrait source is 800 px, so it is shown no wider than 480 px */
+.about-top__photo { justify-self: end; width: 100%; max-width: 480px; }
+.about-top__photo img { width: 100%; height: auto; }
+
+.photo { border-radius: 4px; overflow: hidden; box-shadow: var(--photo-shadow); }
+.photo img { box-shadow: none; border-radius: 0; }
+
+/* the statement under the intro: the rest of the introduction, big.
+   js/over.js lights it word by word as it comes up; the key words are
+   burnt orange (--mid, 4.7:1 on paper; --haze itself is 2.9:1, too low) */
+.statement {
+  margin-top: var(--space-l);
+  max-width: 19em;
+  font-size: clamp(1.75rem, 0.95rem + 3.3vw, 4.5rem);
+  font-weight: 720;
+  font-stretch: var(--semi);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.statement .key { color: var(--mid); }
+.statement .lw { transition: opacity 180ms linear; }
+
+/* ---------- Defensie: the text next to the photo with his parents ---------- */
+.service { padding-top: var(--space-l); }
+.service h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.service__top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: var(--space-m); align-items: start; }
+.service__text .prose { margin-top: 24px; max-width: 32em; }
+.service__main { margin: 0; }
+.service__main img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: var(--photo-shadow); }
+.service__wide { margin: var(--space-m) 0 0; }
+.service__wide img { display: block; width: 100%; height: auto; border-radius: 4px; }
+@media (max-width: 700px) { .service__wide img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 54% 50%; } }
+.service__main figcaption, .service__wide figcaption {
+  margin-top: 12px;
+  font-size: var(--step--1); font-weight: 600; line-height: 1.3;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- the turn ---------- */
+.about-turn { padding-top: clamp(48px, 5vw, 80px); }
+.turn {
+  --turn-pad: clamp(16px, 3.2vw, 44px);
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1600 / 669;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0c0f14;
+}
+.turn__layer, .turn__inner { position: absolute; inset: 0; }
+.turn__layer picture, .turn__layer img { display: block; width: 100%; height: 100%; }
+.turn__layer img { object-fit: cover; }
+/* a soft shade at the top keeps the white lines readable on light foliage */
+.turn__layer picture::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(8, 10, 14, .42), rgba(8, 10, 14, 0) 48%);
+  pointer-events: none;
+}
+.turn__line {
+  position: absolute;
+  z-index: 1;
+  top: var(--turn-pad);
+  left: var(--turn-pad);
+  max-width: min(14em, calc(50% - 2 * var(--turn-pad)));
+  margin: 0;
+  color: #fff;
+  font-family: var(--f);
+  font-weight: 760;
+  font-stretch: var(--semi);
+  font-size: clamp(1.5rem, 0.9rem + 2.9vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Base state, also the still for reduced motion and without scripts:
+   the frame split down the middle, then on the left, now on the right,
+   with a plain thin line between them. */
+.turn__layer--now { clip-path: inset(0 0 0 50%); }
+.turn__layer--now .turn__line { left: calc(50% + var(--turn-pad)); }
+.turn__edge {
+  position: absolute; z-index: 1;
+  top: 0; bottom: 0; left: 50%;
+  width: 2px; margin-left: -1px;
+  background: var(--paper);
+}
+
+@media (max-width: 700px) {
+  .turn { aspect-ratio: 853 / 1066; }
+  .turn__line { font-size: clamp(1.375rem, 0.9rem + 2.6vw, 1.875rem); }
+}
+
+/* Motion allowed and js/turn.js running: the colour layer slides in as a
+   window from the right, js sets the transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  .turn--live .turn__line { max-width: min(14em, calc(100% - 2 * var(--turn-pad))); }
+  .turn--live .turn__layer--now { clip-path: none; overflow: hidden; transform: translateX(100%); will-change: transform; }
+  .turn--live .turn__inner { will-change: transform; }
+  .turn--live .turn__layer--now .turn__line { left: var(--turn-pad); }
+  .turn--live .turn__edge { left: 0; will-change: transform; }
+}
+
+/* ---------- Hardlopen: one block, one screen ----------
+   Text, clock and the finish pair on the left, the running photo on the
+   right over the full height. The paper warms up to orange above it and
+   cools down below it (a static gradient, nothing moves in here but the
+   digits). */
+.race {
+  --fade: clamp(130px, 11vw, 190px);
+  margin-top: clamp(16px, 2vw, 32px);
+  padding-block: clamp(72px, 6.4vw, 112px) clamp(120px, 9vw, 170px);
+  color: var(--night); --link: var(--night); --focus: var(--night);
+  background: linear-gradient(to bottom, var(--gloed-ground) 0, var(--haze) var(--fade), var(--haze) calc(100% - var(--fade)), var(--gloed-ground) 100%);
+  /* eased stops: a straight ramp shows a line where it reaches full orange */
+  background: linear-gradient(to bottom, var(--gloed-ground) 0,
+    color-mix(in oklch, var(--haze) 4%, var(--gloed-ground)) calc(var(--fade) * 0.14),
+    color-mix(in oklch, var(--haze) 13%, var(--gloed-ground)) calc(var(--fade) * 0.27),
+    color-mix(in oklch, var(--haze) 29%, var(--gloed-ground)) calc(var(--fade) * 0.39),
+    color-mix(in oklch, var(--haze) 50%, var(--gloed-ground)) calc(var(--fade) * 0.5),
+    color-mix(in oklch, var(--haze) 71%, var(--gloed-ground)) calc(var(--fade) * 0.61),
+    color-mix(in oklch, var(--haze) 87%, var(--gloed-ground)) calc(var(--fade) * 0.73),
+    color-mix(in oklch, var(--haze) 96%, var(--gloed-ground)) calc(var(--fade) * 0.86),
+    var(--haze) var(--fade), var(--haze) calc(100% - var(--fade)),
+    color-mix(in oklch, var(--haze) 96%, var(--gloed-ground)) calc(100% - var(--fade) * 0.86),
+    color-mix(in oklch, var(--haze) 87%, var(--gloed-ground)) calc(100% - var(--fade) * 0.73),
+    color-mix(in oklch, var(--haze) 71%, var(--gloed-ground)) calc(100% - var(--fade) * 0.61),
+    color-mix(in oklch, var(--haze) 50%, var(--gloed-ground)) calc(100% - var(--fade) * 0.5),
+    color-mix(in oklch, var(--haze) 29%, var(--gloed-ground)) calc(100% - var(--fade) * 0.39),
+    color-mix(in oklch, var(--haze) 13%, var(--gloed-ground)) calc(100% - var(--fade) * 0.27),
+    color-mix(in oklch, var(--haze) 4%, var(--gloed-ground)) calc(100% - var(--fade) * 0.14),
+    var(--gloed-ground) 100%);
+}
+.race__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--col-gap);
+  row-gap: clamp(28px, 2.6vw, 44px);
+}
+.race__text { grid-area: 1 / 1; }
+.race__pair { grid-area: 2 / 1; }
+.race__photo { grid-area: 1 / 2 / span 2 / auto; position: relative; }
+.race h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.race .prose { margin-top: 16px; }
+
+.race__result { margin: clamp(24px, 2.4vw, 40px) 0 0; }
+.race__clock {
+  display: block;
+  font-size: min(8.4vw, 8.25rem);
+  font-stretch: var(--wide); font-weight: 820; line-height: .8; letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  margin-left: -0.03em;
+}
+/* fixed cells (js/over.js): a new digit repaints its own cell and nothing else */
+.clock__face { display: flex; -webkit-user-select: none; user-select: none; }
+.clock__digit { flex: none; width: 1ch; text-align: center; contain: layout style; }
+.clock__colon { flex: none; }
+.race__label { display: block; margin-top: 18px; font-size: var(--step-1); font-weight: 640; line-height: 1.2; }
+
+.race figure { border-radius: 4px; overflow: hidden; background: #3a2a20; }
+.race__photo picture, .race__photo img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.race__photo img { object-fit: cover; object-position: 50% 78%; }
+.race__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(12px, 1.6vw, 24px); }
+.race__pair figure { background: none; border-radius: 0; overflow: visible; }
+.race__pair img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.race__pair figcaption { margin-top: 12px; font-size: var(--step--1); font-weight: 620; line-height: 1.3; color: var(--night); }
+
+@media (max-width: 880px) {
+  .race__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-width: 480px; margin-inline: 0; row-gap: 16px; }
+  .race__text, .race__photo, .race__pair { grid-area: auto; }
+  .race__text { margin-bottom: 12px; }
+  .race .wrap { margin-inline: auto; }
+  .race__clock { font-size: min(16.5vw, 6.5rem); }
+  .race__photo { aspect-ratio: 4 / 5; }
+}
+
+/* ---------- Verder: an album, the photos laid out on the paper ----------
+   Different sizes on a 12-column grid. With motion on a wide screen they
+   come in as one pile and are laid out while you scroll (js/over.js). */
+.album { padding-block: clamp(40px, 4vw, 72px) var(--space-m); }
+.album__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: clamp(28px, 3.4vw, 52px);
+  align-items: start;
+}
+.album__text { grid-column: 1 / span 5; grid-row: 1; }
+.album__text h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.album__text .prose { margin-top: 24px; }
+.album__item { margin: 0; }
+.album__item img { width: 100%; height: auto; border-radius: 4px; box-shadow: var(--photo-shadow); }
+.album__item figcaption {
+  margin-top: 12px;
+  font-size: var(--step--1); font-weight: 600; line-height: 1.3;
+  color: var(--ink-2);
+}
+.album__item--richel { grid-column: 7 / span 6; grid-row: 1; }
+.album__item--spanje { grid-column: 1 / span 3; grid-row: 2; margin-top: clamp(-150px, -9vw, -60px); }
+.album__item--ski { grid-column: 4 / span 3; grid-row: 2; margin-top: clamp(16px, 3vw, 48px); }
+.album__item--waterval { grid-column: 7 / span 3; grid-row: 2; }
+.album__item--prop { grid-column: 10 / span 3; grid-row: 2; margin-top: clamp(24px, 5vw, 80px); }
+.album__grid.is-live .album__item { will-change: transform; }
+
+@media (max-width: 880px) {
+  .album__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; row-gap: 28px; }
+  .album__text { grid-column: 1 / -1; grid-row: auto; margin-bottom: 8px; }
+  .album__item[class] { grid-column: auto; grid-row: auto; margin-top: 0; }
+  .album__item--richel[class] { grid-column: 1 / -1; }
+
+  .about-top__photo { justify-self: start; }
+  .service__top { grid-template-columns: minmax(0, 1fr); }
+  .service__main { max-width: 520px; }
+}
+
+/* a photo opened large: the night of the site, with its warm text */
+.lightbox {
+  --lb-bg: rgb(22 8 3 / .975);
+  --lb-fg: var(--on-night);
+  --lb-fg-2: var(--on-night-2);
+  --lb-focus: var(--glow);
+  --lb-control-border: rgb(245 239 233 / .42);
+  --lb-control-hover: rgb(245 239 233 / .12);
+  --lb-caption-size: var(--step-0);
+  --lb-chrome: 210px;
+}
+
+/* the skip link moves focus to <main>; no ring around the whole page */
+#main:focus { outline: none; }
+
+/* ---------- top: the howitzer as a silhouette behind the title ----------
+   Black at the barrel and the turret, lighter where the title stands in front,
+   on a little grass that fades out on every side. The picture (1696 x 560)
+   hangs from the top of the title. */
+.page-about:has(.about-top--howitzer) .site-header { background: none; }
+.about-top--howitzer { position: relative; isolation: isolate; overflow-x: clip; }
+.about-top--howitzer .about-top__text { position: relative; }
+.about-top__howitzer {
+  --edge: max(var(--gutter), (100vw - var(--wrap)) / 2);
+  --p: calc(100vw - var(--edge) - 480px);      /* where the portrait starts */
+  --w: calc(var(--p) * 1.13);
+  position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--p) * -.026 - var(--edge)); top: calc(var(--w) * -.171);
+  width: var(--w); max-width: none; height: auto;
+}
+@media (max-width: 880px) {
+  /* phones: the whole vehicle above the title, only the grass runs behind it */
+  .about-top--howitzer .about-top__text { padding-top: min(41vw, 250px); }
+  .about-top__howitzer { --w: min(143vw, 860px); left: calc(-23vw - var(--gutter)); top: 0; }
+}
+/* it comes up out of the paper, once */
+@media (prefers-reduced-motion: no-preference) {
+  .about-top__howitzer { animation: howitzer-in 1.4s cubic-bezier(.16, .7, .2, 1) both; }
+  @keyframes howitzer-in { from { opacity: 0; transform: translateX(-3%); } }
+}

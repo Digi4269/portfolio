@@ -1,0 +1,225 @@
+/* ==========================================================================
+   The shorter Wayland pages, b.html and c.html (made by
+   _lab/wayland-build/versies.py). On top of wayland.css.
+   ========================================================================== */
+
+/* ---------- the wine chain in one screen: the stage stays, the steps change ---------- */
+.w-stappen { margin-top: 0; align-items: center; }
+.w-stappen__links { grid-column: 1 / span 5; grid-row: 1; }
+.w-stappen .w-stage { grid-column: 6 / -1; position: static; height: auto; min-height: 0; justify-content: flex-end; }
+.w-stappen .w-stage__box { width: min(100%, calc(100svh - 130px), 760px); margin-top: 5%; }
+.w-stappen .w-steps { padding: 0; margin-top: clamp(24px, 2.6vw, 40px); }
+.w-stappen .w-step { display: block; min-height: 0; border-left: 2px solid rgb(245 239 233 / .16); }
+.w-stappen .w-step > * { padding-left: 0; border-left: 0; }
+.w-stappen .w-step h3 { padding: 0; font-size: var(--step-1); }
+.w-stappen .w-step p { padding: 0 0 16px 22px; }
+.w-stappen:not(.is-js) .w-step h3 { padding: 0 0 8px 22px; }
+.w-stappen .w-step.is-active { border-left-color: var(--glow); }
+.w-stappen .w-step button {
+  display: block; width: 100%; padding: 11px 0 11px 22px; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; line-height: 1.25; text-align: left; color: inherit; cursor: pointer;
+}
+.w-stappen .w-step button:hover { color: var(--on-night); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.w-step__fold { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.w-step__fold > div { min-height: 0; overflow: hidden; }
+.is-active > .w-step__fold { grid-template-rows: 1fr; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .w-stappen .w-step { transition: border-color var(--dur-3) var(--ease-productive); }
+  .w-step__fold { transition: grid-template-rows 380ms var(--ease-productive), visibility 0s 380ms; }
+  .is-active > .w-step__fold { transition: grid-template-rows 380ms var(--ease-productive), visibility 0s; }
+}
+
+/* ---------- the 43 buildings as a street you move along ---------- */
+.w-hal--straat { padding-top: var(--space-m); padding-bottom: calc(var(--space-m) + var(--sky-h) * var(--sky-s)); }
+.w-hal--straat .grid { row-gap: 24px; align-items: end; }
+.w-hal--straat .w-hal__kop { grid-column: 1 / span 6; align-self: start; }
+.w-hal--straat .w-hal__tekst { grid-column: 7 / -1; }
+.w-hal--straat .w-hal__tekst .prose { margin-top: 0; }
+.w-straat {
+  --tile: clamp(132px, 10.4vw, 188px); --lift: clamp(14px, 1.6vw, 26px);
+  list-style: none; position: relative;
+  display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: var(--tile);
+  gap: 18px clamp(10px, 1vw, 18px);
+  margin-top: clamp(20px, 2.4vw, 36px);
+  padding: 4px max(var(--gutter), calc((100% - var(--wrap)) / 2)) calc(var(--lift) + 18px);
+  overflow: auto hidden; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: rgb(245 239 233 / .4) transparent;
+  cursor: grab; user-select: none;
+}
+.w-straat.is-dragging { cursor: grabbing; }
+.w-straat:focus-visible { outline-offset: -3px; }
+/* the doubled :nth-child(n) outweighs the grid rules of .w-kaart in wayland.css */
+.w-straat > .w-kaart:nth-child(n):nth-child(n):nth-child(n) { translate: none; grid-column: auto; grid-row: auto; }
+.w-straat > .w-kaart--groot:nth-child(n):nth-child(n):nth-child(n) { grid-column: span 2; grid-row: span 2; }
+.w-straat > .w-kaart--laag:nth-child(n):nth-child(n):nth-child(n) { translate: 0 var(--lift); }
+.w-straat .w-kaart img { width: 100%; }
+
+/* ---------- the style guide on one screen ---------- */
+.stijl--kort .grid { row-gap: clamp(28px, 3.2vw, 44px); }
+.stijl__kleuren {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 24px clamp(12px, 1.4vw, 24px);
+  padding-top: clamp(20px, 2.2vw, 28px); border-top: 2px solid var(--ink);
+}
+.stijl__kleuren dt { font-weight: 650; font-size: var(--step-0); line-height: 1.3; }
+.stijl__kleuren dd { margin-top: 2px; font-size: var(--step--1); line-height: 1.4; }
+.stijl--kort .tokens__chips { position: static; margin-bottom: 12px; }
+.stijl__helft { grid-column: 1 / span 6; }
+.stijl__helft + .stijl__helft { grid-column: 7 / -1; }
+.stijl__helft h3 { font-size: var(--step-2); letter-spacing: -0.02em; margin-bottom: 12px; }
+.stijl--kort .geld__rij { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stijl--kort .dagnacht { margin-top: 0; }
+
+/* ---------- c.html: two choices, one pair of phones ---------- */
+.w-twee {
+  grid-column: 1 / -1; display: grid;
+  grid-template: "schermen knoppen" auto "schermen tekst" 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--col-gap);
+}
+.w-twee__schermen { grid-area: schermen; display: grid; align-content: start; row-gap: var(--space-m); }
+.w-twee__paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 32px); max-width: 600px; }
+.w-twee .wissel__phone:is(:first-child, :last-child) { grid-area: auto; }
+.w-twee .wissel__phone .iphone { --device-w: 100%; max-width: 284px; }
+.w-twee__knoppen { grid-area: knoppen; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.w-twee__knoppen button {
+  min-height: 44px; padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none;
+  font: inherit; font-size: var(--step-0); font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+.w-twee__knoppen button:hover { color: var(--ink); }
+.w-twee__knoppen button[aria-pressed="true"] { color: var(--ink); border-bottom-color: currentColor; }
+.w-twee__tekst { grid-area: tekst; }
+.w-twee__noten { display: grid; row-gap: 32px; margin-top: 22px; }
+.w-twee .wissel__note { grid-area: auto; max-width: 34em; justify-self: start; gap: 10px; }
+.w-twee.is-js :is(.w-twee__paar, .wissel__note) { grid-area: 1 / 1; }
+.w-twee .is-weg { visibility: hidden; opacity: 0; }
+.w-twee .w-regels { margin-top: clamp(28px, 3vw, 44px); }
+.w-twee .w-regels .prose { margin-top: 10px; }
+.w-twee .rules { margin-top: 18px; }
+.w-twee .rules li { padding-block: 10px; font-size: var(--step-0); line-height: 1.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .w-twee :is(.w-twee__paar, .wissel__note) { transition: opacity 240ms linear, visibility 0s; }
+  .w-twee .is-weg { transition: opacity 160ms linear, visibility 0s 160ms; }
+}
+
+/* ---------- c.html: AI agents and result in one ---------- */
+.w-slot { align-items: center !important; }
+.w-slot .result__video { grid-column: 1 / span 5; }
+.w-slot__tekst { grid-column: 6 / -1; min-width: 0; padding-left: clamp(0px, 2vw, 32px); }
+.w-slot__tekst .prose { margin-top: clamp(16px, 2vw, 28px); }
+.w-slot .result__store { margin-top: clamp(24px, 2.8vw, 40px); }
+
+@media (max-width: 1100px) {
+  .stijl__kleuren { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 880px) {
+  .w-stappen { display: flex; flex-direction: column; align-items: stretch; }
+  .w-stappen__links { display: contents; }
+  .w-stappen .w-stage { order: 1; padding: 0; background: none; box-shadow: none; justify-content: center; z-index: auto; }
+  .w-stappen .w-stage__box { width: min(100%, 60svh); margin-block: 40px 28px; }
+  .w-stappen .w-steps { order: 2; margin-top: 0; }
+  .w-stappen .w-step button { padding-left: 16px; }
+  .w-stappen .w-step p { padding-left: 16px; }
+
+  .w-hal--straat .w-hal__kop, .w-hal--straat .w-hal__tekst { grid-column: 1 / -1; }
+  .w-hal--straat .w-hal__kop { display: contents; }
+  .w-hal--straat h2 { grid-column: 1 / -1; }
+  .w-straat { --tile: 132px; }
+
+  .stijl__kleuren { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stijl__helft, .stijl__helft + .stijl__helft { grid-column: 1 / -1; }
+
+  .w-twee { grid-template: "knoppen" "schermen" "tekst" / minmax(0, 1fr); row-gap: 20px; }
+  .w-twee__knoppen { gap: 4px 18px; }
+  .w-twee__knoppen button { font-size: 1.0625rem; }
+  .w-slot .result__video, .w-slot__tekst { grid-column: 1 / -1; padding-left: 0; }
+}
+
+/* ==========================================================================
+   THE PAGE ITSELF (index.html): parts of A, B and C together
+   ========================================================================== */
+
+/* the wine chain scrolls like before, with half the way between two steps */
+@media (min-width: 881px) {
+  .w-scrolly--kort .w-steps { padding-block: 34svh 42svh; }
+  .w-scrolly--kort .w-step { min-height: 32svh; }
+}
+@media (max-width: 880px) {
+  .w-scrolly--kort .w-steps { padding-block: 3svh 20svh; }
+  .w-scrolly--kort .w-step { min-height: 31svh; }
+}
+
+/* 26 rules, for both choices above them */
+.w-regels--kort {
+  grid-column: 1 / -1; margin-top: 0; padding-top: clamp(20px, 2.2vw, 28px); border-top: 2px solid var(--ink);
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px var(--col-gap);
+}
+.w-regels--kort p { margin-top: 10px; max-width: 24em; font-size: var(--step-0); line-height: 1.5; color: var(--fg-2, var(--ink-2)); }
+.w-regels--kort ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px clamp(20px, 3vw, 48px); align-content: start; padding-top: 5px; }
+.w-regels--kort li { font-size: var(--step-0); font-weight: 600; line-height: 1.42; text-wrap: pretty; }
+
+/* the street that never ends: js/wayland-straat.js adds a second row behind the first */
+.w-straat--loop { display: block; }
+.w-straat__rij {
+  list-style: none; display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: var(--tile);
+  gap: 18px var(--tussen);
+}
+.w-straat--loop { --tussen: clamp(10px, 1vw, 18px); }
+.w-straat__rij > .w-kaart:nth-child(n):nth-child(n):nth-child(n) { translate: none; grid-column: auto; grid-row: auto; }
+.w-straat__rij > .w-kaart--groot:nth-child(n):nth-child(n):nth-child(n) { grid-column: span 2; grid-row: span 2; }
+.w-straat__rij > .w-kaart--laag:nth-child(n):nth-child(n):nth-child(n) { translate: 0 var(--lift); }
+.w-straat--loop.is-js { overflow: hidden; padding-inline: 0; touch-action: pan-y; }
+.is-js > .w-straat__baan { display: flex; gap: var(--tussen); width: max-content; will-change: transform; }
+
+/* letters, by day and by night, beside the supermarket by day and by night */
+.stijl--kort .stijl__helft > .stijl__tekst { margin-bottom: 22px; }
+.letters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.letters > div {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+  min-width: 0; aspect-ratio: 1.085; padding: 16px 9%; border-radius: 16px; white-space: nowrap;
+}
+.letters__dag { background: var(--game-paper); color: #17202b; box-shadow: 0 0 0 1px var(--rule); --erbij: #136c43; --eraf: #b3261e; --knop: #2447b5; --klein: #4e5a68; }
+.letters__nacht { background: #10151c; color: #eef1f5; --erbij: #5fd39a; --eraf: #ff8f85; --knop: #94adff; --klein: #b4bfcc; }
+.letters { container-type: inline-size; }
+.letters span { font-weight: 600; line-height: 1.24; }
+.letters .l-groot { font-size: clamp(27px, 7cqw, 46px); }
+.letters .l-kop { font-size: clamp(17px, 3.7cqw, 24px); }
+.letters .l-titel { font-size: clamp(20px, 4.8cqw, 31px); margin-top: 8px; }
+.letters .l-tekst { font-size: clamp(16px, 3.1cqw, 20px); font-weight: 400; }
+.letters .l-klein { font-size: 16px; font-weight: 400; color: var(--klein); }
+.letters .l-erbij { color: var(--erbij); }
+.letters .l-eraf { color: var(--eraf); }
+.letters .l-knop { color: var(--knop); font-weight: 600; margin-top: 6px; }
+
+/* result: words and shop pictures left, the film right */
+#resultaat .w-slot__tekst { grid-column: 1 / span 7; padding-left: 0; }
+#resultaat .result__video { grid-column: 8 / -1; }
+#resultaat .result__store > .w-icoon { margin-top: 28px; }
+
+@media (max-width: 880px) {
+  .w-regels--kort { grid-template-columns: minmax(0, 1fr); }
+  .w-regels--kort ul { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #resultaat :is(.w-slot__tekst, .result__video) { grid-column: 1 / -1; }
+}
+
+/* 41 small buildings in two rows: the tower is the odd one and stands alone */
+.w-straat__rij > .w-kaart--hq_tower:nth-child(n):nth-child(n):nth-child(n) { grid-row: span 2; justify-content: center; translate: none; }
+
+@media (max-width: 360px) { .letters { grid-template-columns: minmax(0, 1fr); } .letters > div { aspect-ratio: auto; } }
+
+/* point 8 and point 18: one phone each, with 6 and 21 December behind one handle */
+.schuiven { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m) var(--col-gap); }
+.schuif { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(20px, 2.4vw, 40px); }
+.schuif .iphone { --device-w: clamp(230px, 17.5vw, 310px); }
+.schuif .screen-compare > .is-heel { object-fit: contain; object-position: bottom; background: #1a222d; }
+.schuif .compare__label { bottom: 14px; padding: 4px 8px; white-space: nowrap; }
+.schuif .compare__label--before { left: 10px; }
+.schuif .compare__label--after { right: 10px; }
+.schuif__note { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 1100px) {
+  .schuif { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 28px; }
+  .schuif__note { max-width: 24em; }
+}
+@media (max-width: 880px) {
+  .schuiven { grid-template-columns: minmax(0, 1fr); }
+  .schuif .iphone { --device-w: min(72vw, 300px); }
+  .schuif__note { justify-self: start; }
+}

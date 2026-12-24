@@ -1,0 +1,312 @@
+/* ==========================================================================
+   magazine3d.css — a printed magazine as a CSS 3D object.
+   Markup and API: README.md in this folder. Everything scales with the
+   host width (container query units), so set only --m3d-w or a width.
+   ========================================================================== */
+
+/* Theme variables are read with fallbacks, so they can be set on the element or on any ancestor:
+   --m3d-w (320px), --m3d-t (thickness in mm, 10), --m3d-paper, --m3d-paper-line, --m3d-shade,
+   --m3d-shadow, --m3d-shadow-strength, --m3d-sheen, --m3d-sheen-strength, --m3d-rim,
+   --m3d-rim-strength, --m3d-focus. See README.md. */
+[data-magazine3d],
+.m3d {
+  /* lengths used by the faces (resolved inside the container) */
+  --m3d-W: 100cqw;
+  --m3d-H: calc(100cqw * 297 / 210);
+  --m3d-T: calc(100cqw * var(--m3d-t, 10) / 210);
+  --m3d-hinge: calc(100cqw * 7 / 210);   /* the scored hinge, 7 mm from the spine */
+
+  display: block;
+  position: relative;
+  width: var(--m3d-w, 320px);
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+/* no JS: the fallback picture inside the host is the magazine */
+[data-magazine3d] > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.m3d--ready > img { display: none; }
+
+/* ---------- stage: camera ---------- */
+.m3d__stage {
+  position: relative;
+  width: 100cqw;
+  height: var(--m3d-H);
+  margin: 3cqw 0 12cqw;               /* room for perspective growth and the ground shadow */
+  perspective: calc(100cqw * 8);
+  perspective-origin: 50% 45%;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.m3d__stage:focus, .m3d__stage.is-ptr:focus-visible { outline: none; }
+.m3d__stage:focus-visible:not(.is-ptr) {
+  outline: 2px solid var(--m3d-focus, currentColor);
+  outline-offset: 6cqw;
+  border-radius: 2px;
+}
+.m3d--drag .m3d__stage { cursor: grab; touch-action: pan-y; }
+.m3d--drag.m3d--dragging .m3d__stage { cursor: grabbing; }
+
+.m3d__scene,
+.m3d__obj {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.m3d__scene { transform: rotateX(-11deg); }
+
+/* ---------- faces ----------
+   A perfect-bound magazine: one cover sheet wraps the front, a flat spine and
+   the back. The page block shows on the three cut sides: the fore edge, the
+   head (top) and the tail (bottom). */
+.m3d__face {
+  position: absolute;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.m3d__face > * {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.m3d__front,
+.m3d__back { inset: 0; background: var(--m3d-paper, #f3efe7); }
+.m3d__front { transform: translateZ(calc(var(--m3d-T) / 2)); border-radius: 0 0.3cqw 0.3cqw 0; }
+.m3d__back  { transform: rotateY(180deg) translateZ(calc(var(--m3d-T) / 2)); border-radius: 0.3cqw 0 0 0.3cqw; }
+
+/* spine and fore edge are 0.6px wider than the block, so the corner lines never open up */
+.m3d__spine,
+.m3d__fore {
+  top: 0;
+  height: 100%;
+  left: calc(50% - var(--m3d-T) / 2 - 0.3px);
+  width: calc(var(--m3d-T) + 0.6px);
+}
+.m3d__spine { transform: rotateY(-90deg) translateZ(calc(var(--m3d-W) / 2)); background: #3b2a20; }
+.m3d__fore  { transform: rotateY(90deg) translateZ(calc(var(--m3d-W) / 2)); }
+
+.m3d__top,
+.m3d__tail {
+  left: 0;
+  width: 100%;
+  top: calc(50% - var(--m3d-T) / 2 - 0.3px);
+  height: calc(var(--m3d-T) + 0.6px);
+}
+.m3d__top  { transform: rotateX(90deg) translateZ(calc(var(--m3d-H) / 2)); }
+.m3d__tail { transform: rotateX(-90deg) translateZ(calc(var(--m3d-H) / 2)); }
+
+/* the inside of the block: whatever shows through an anti-aliased corner is paper.
+   It stops 1px short of the sides, so it never cuts through the edge faces. */
+.m3d__core {
+  position: absolute;
+  inset: 1px;
+  background: var(--m3d-paper, #f3efe7);
+}
+
+/* ---------- the page block ----------
+   34 inner pages between two covers. From the outside in: the cover board,
+   a hairline gap, then the leaves (a texture of fine, uneven lines made by the
+   script), a little darker where the covers press on them. The leaf texture
+   is stretched along the edge, so it stays sharp at every size. */
+.m3d__fore,
+.m3d__top,
+.m3d__tail { background-color: var(--m3d-paper, #f3efe7); }
+
+/* fore edge: front cover on the left of the element, back cover on the right */
+.m3d__fore {
+  background-image:
+    linear-gradient(90deg,
+      var(--m3d-board, #e7dfd3) 0 2.6%, rgb(40 24 12 / 0.42) 2.6% 4.2%, transparent 4.2% 95.8%,
+      rgb(40 24 12 / 0.42) 95.8% 97.4%, var(--m3d-board, #e7dfd3) 97.4%),
+    linear-gradient(90deg, rgb(60 38 20 / 0.16) 4%, transparent 16% 84%, rgb(60 38 20 / 0.16) 96%),
+    linear-gradient(180deg, rgb(255 252 246 / 0.35), transparent 22%, transparent 80%, rgb(40 24 12 / 0.10)),
+    var(--m3d-leaves-x, none);
+  background-size: 100% 100%;
+}
+/* head and tail: back cover at the top of the element, front cover at the bottom
+   (the tail is mirrored, which the symmetric pattern hides). The spine end is
+   glued: the cover wraps round it and the leaves sit tighter there. */
+.m3d__top,
+.m3d__tail {
+  background-image:
+    linear-gradient(90deg, rgb(40 24 12 / 0.5) 0 0.5%, rgb(60 38 20 / 0.14) 0.5% 2.2%, transparent 5%),
+    linear-gradient(180deg,
+      var(--m3d-board, #e7dfd3) 0 2.6%, rgb(40 24 12 / 0.42) 2.6% 4.2%, transparent 4.2% 95.8%,
+      rgb(40 24 12 / 0.42) 95.8% 97.4%, var(--m3d-board, #e7dfd3) 97.4%),
+    linear-gradient(180deg, rgb(60 38 20 / 0.16) 4%, transparent 16% 84%, rgb(60 38 20 / 0.16) 96%),
+    var(--m3d-leaves-y, none);
+  background-size: 100% 100%;
+}
+
+/* ---------- print ---------- */
+.m3d__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* one wraparound sheet: back | front, each exactly one cover wide, so both covers
+   are the print as designed. The spine shows the strip of that sheet centred on
+   the fold, at the same scale (the strap of the watch runs over it). */
+.m3d--wrap .m3d__img { width: calc(2 * var(--m3d-W)); }
+.m3d--wrap .m3d__front .m3d__img { left: calc(-1 * var(--m3d-W)); }
+.m3d--wrap .m3d__spine .m3d__img { left: calc(-1 * var(--m3d-W) + var(--m3d-T) / 2 + 0.3px); }
+
+/* two separate covers: the spine shows the edge of each, half and half (left half = back side) */
+.m3d__half {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  overflow: hidden;
+}
+.m3d__half--back { left: 0; }
+.m3d__half--front { right: 0; }
+.m3d__half .m3d__img { width: var(--m3d-W); }
+.m3d__half--back .m3d__img { left: calc(-1 * var(--m3d-W) + var(--m3d-T) / 2 + 0.3px); }
+.m3d__half--front .m3d__img { left: 0; }
+
+/* the spine is flat; only its two long edges round off where the cover folds */
+.m3d__fold {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      rgb(0 0 0 / 0.36), rgb(0 0 0 / 0.10) 6%, transparent 15% 85%, rgb(0 0 0 / 0.10) 94%, rgb(0 0 0 / 0.36));
+}
+/* the scored hinge on both covers, a few millimetres from the spine */
+.m3d__hinge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--m3d-hinge) + 0.9cqw);
+  pointer-events: none;
+}
+.m3d__front .m3d__hinge {
+  left: 0;
+  background: linear-gradient(90deg,
+    rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.05) 30%, transparent 62%,
+    rgb(0 0 0 / 0.13) calc(100% - 0.9cqw), rgb(255 255 255 / 0.20) calc(100% - 0.45cqw), transparent);
+}
+.m3d__back .m3d__hinge {
+  right: 0;
+  background: linear-gradient(270deg,
+    rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.05) 30%, transparent 62%,
+    rgb(0 0 0 / 0.13) calc(100% - 0.9cqw), rgb(255 255 255 / 0.20) calc(100% - 0.45cqw), transparent);
+}
+/* where the magazine stands on the ground, the light does not reach */
+.m3d__front::after,
+.m3d__back::after,
+.m3d__spine::after,
+.m3d__fore::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6%;
+  background: linear-gradient(0deg, rgb(20 10 4 / 0.22), rgb(20 10 4 / 0.06) 35%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- light ---------- */
+.m3d__shade,
+.m3d__rim,
+.m3d__sheen {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.m3d__shade { inset: 0; background: var(--m3d-shade, #0e0805); }
+.m3d__rim { inset: 0; background: var(--m3d-rim, transparent); }
+.m3d__front .m3d__rim { background: linear-gradient(90deg, transparent 40%, var(--m3d-rim, transparent)); }
+.m3d__back .m3d__rim  { background: linear-gradient(270deg, transparent 40%, var(--m3d-rim, transparent)); }
+.m3d__sheen {
+  left: -100%;
+  top: -60%;
+  width: 300%;
+  height: 220%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m3d-sheen, rgb(255 249 240)) calc(var(--m3d-sheen-strength, 0.22) * 100%), transparent), transparent 100%);
+  opacity: 0;
+}
+
+/* ---------- ground ---------- */
+/* contact shadow: the footprint of the block, lying on the ground, turning with it */
+.m3d__ao {
+  position: absolute;
+  left: 0;
+  top: calc(50% - var(--m3d-T) / 2);
+  width: 100%;
+  height: var(--m3d-T);
+  transform: rotateX(90deg) translateZ(calc(var(--m3d-H) / -2 - 0.6px));
+  box-shadow:
+    0 0 0.4cqw 0.15cqw color-mix(in srgb, var(--m3d-shadow, #1a0f08) calc(62% * var(--m3d-shadow-strength, 1)), transparent),
+    0 0 2.4cqw 0.5cqw color-mix(in srgb, var(--m3d-shadow, #1a0f08) calc(50% * var(--m3d-shadow-strength, 1)), transparent),
+    0 0 9cqw 2.5cqw color-mix(in srgb, var(--m3d-shadow, #1a0f08) calc(24% * var(--m3d-shadow-strength, 1)), transparent);
+}
+/* ambient: a wide soft pool on the ground that does not turn, it only narrows */
+.m3d__amb {
+  position: absolute;
+  left: -14%;
+  width: 128%;
+  top: calc(50% - 40cqw);
+  height: 80cqw;
+  transform: translateY(calc(var(--m3d-H) / 2 + 1px)) rotateX(90deg);
+}
+.m3d__amb > i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m3d-shadow, #1a0f08) calc(30% * var(--m3d-shadow-strength, 1)), transparent), transparent);
+  transform: translateY(-6%) scaleX(1);
+}
+
+/* will-change only while something moves (set by the script) */
+.m3d--live .m3d__scene,
+.m3d--live .m3d__obj,
+.m3d--live .m3d__amb > i { will-change: transform; }
+.m3d--live .m3d__shade,
+.m3d--live .m3d__rim { will-change: opacity; }
+.m3d--live .m3d__sheen { will-change: transform, opacity; }
+
+/* ---------- controls ---------- */
+.m3d__controls {
+  display: flex;
+  justify-content: center;
+  margin-top: -4cqw;
+}
+.m3d__btn {
+  font: inherit;
+  font-size: max(15px, 1em);
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 0.45em 1.1em;
+  cursor: pointer;
+}
+.m3d__btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.m3d__btn:focus-visible { outline: 2px solid var(--m3d-focus, currentColor); outline-offset: 3px; }
+
+.m3d__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

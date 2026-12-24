@@ -1,0 +1,911 @@
+/* ==========================================================================
+   Variant ab-gloed ("alpha bravo"). A, lit by a low orange sun.
+   Same structure and copy as A. What changes is the light.
+
+   Light, not paint. Orange (#E06A26) is never a button or label colour.
+   It is light: behind the phone in the hero, the haze in one or two
+   full-bleed scenes, the long warm shadow an object throws on the paper.
+
+   Surfaces. Night (#160803) for the "world" moments, paper (#F5EFE9) for
+   reading. A change of surface is always a band of about a screen,
+   a gradient interpolated in OKLCH that stays inside the warm family
+   (night, ember, haze, paper). It never passes white or grey and it
+   changes only as fast as you scroll.
+
+   Type. One family, Archivo, used along its width axis: expanded (125)
+   for the world (the name, the scene titles, big numbers), normal width
+   (100) for reading. Body 19 to 20 px.
+
+   Tokens for the reading ground: --gloed-ground (the paper) and --gloed-fg-2
+   (secondary text on it). Use them instead of hard-coded paper colours.
+   ========================================================================== */
+
+/* ---------- fonts ---------- */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* metric-matched fallback for the reading width, so the swap does not move text */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  size-adjust: 98%; ascent-override: 89.6%; descent-override: 21.4%; line-gap-override: 0%;
+}
+
+/* ---------- tokens ---------- */
+:root {
+  /* the haze set */
+  --night: #160803;          /* shadow: the world before the light */
+  --ember: #3d1606;          /* night with the sun just under the horizon */
+  --mid: #b9460e;
+  --haze: #e06a26;
+  --glow: #f6a25a;
+
+  /* reading */
+  --paper: #f5efe9;          /* warm off-white, a page in low sun */
+  --ink: #1c0f09;            /* 16:1 on paper */
+  --ink-2: #5a463a;          /* 7.7:1 on paper */
+  --rule: #dccfc4;
+  --hover: #8f350a;          /* links on paper when you point at them, 6.9:1 */
+
+  --on-night: #f5efe9;
+  --on-night-2: #cbb9ac;     /* 10:1 on night */
+
+  --f: "Archivo", "Archivo Fallback", sans-serif;
+  --wide: 125%;              /* the world */
+  --semi: 112%;              /* headings inside the reading */
+
+  --step--1: 1rem;                                        /* 16px: captions, facts */
+  --step-0: 1.1875rem;                                    /* 19px: UI text */
+  --step-text: clamp(1.1875rem, 1.12rem + 0.25vw, 1.3125rem); /* 19 to 21px reading */
+  --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  --step-3: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  --step-4: clamp(2.6rem, 1.2rem + 5.4vw, 6.5rem);
+
+  --gutter: clamp(20px, 5vw, 72px);
+  --wrap: 1320px;
+  --col-gap: clamp(16px, 2.4vw, 40px);
+  --space-s: clamp(16px, 2vw, 24px);
+  --space-m: clamp(32px, 4vw, 56px);
+  --space-l: clamp(64px, 9vw, 136px);
+  --space-xl: clamp(88px, 13vw, 200px);
+  --band: max(100svh, 620px);  /* a change of light is never shorter than one screen */
+
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 560ms;
+  --ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+
+  --gloed-ground: var(--paper);
+  --gloed-fg-2: var(--ink-2);
+  --gloed-sun: .5;           /* strength of the light behind home's project sections */
+
+  /* the low sun stands to the upper left, so objects on the paper throw a long
+     shadow to the lower right, with a warm edge where the light bleeds in */
+  --shadow-object:
+    0 1px 2px rgba(28, 15, 9, .12),
+    10px 14px 18px -8px rgba(28, 15, 9, .20),
+    34px 46px 50px -26px rgba(90, 34, 8, .34),
+    60px 80px 90px -50px rgba(185, 70, 14, .28);
+}
+
+/* project colours: kept from A, only for the rule above each entry */
+.p-swipelibrary { --proj: #2f8f5b; }
+.p-wayland      { --proj: #2447b5; }
+.p-sensa        { --proj: #009a9a; }
+.p-valheim      { --proj: #9c6b2e; }
+
+/* ---------- surfaces ---------- */
+.s-night {
+  background-color: var(--night); color: var(--on-night);
+  --fg-2: var(--on-night-2); --link: var(--on-night); --link-hover: var(--glow);
+  --focus: var(--glow); --rule-c: rgba(245, 239, 233, .22);
+}
+.s-paper {
+  background-color: var(--gloed-ground); color: var(--ink);
+  --fg-2: var(--gloed-fg-2); --link: var(--ink); --link-hover: var(--hover);
+  --focus: var(--ink); --rule-c: var(--rule);
+}
+.s-haze {
+  background-color: var(--haze); color: var(--night);
+  --fg-2: var(--night); --link: var(--night); --link-hover: var(--night);
+  --focus: var(--night); --rule-c: rgba(22, 8, 3, .3);
+}
+/* Bands: one screen or more, a gradient in OKLCH. The sRGB stops are the same
+   ramp, sampled from OKLCH, for browsers without "in oklch". Only dark text sits
+   on haze and paper bands (5.8:1 at the orange end), nothing sits on a dawn band. */
+.band { min-height: var(--band); }
+.band--dawn {
+  background: linear-gradient(to bottom, #3d1606 0%, #4f1f0a 12%, #62290e 25%, #763313 38%, #8a3d17 50%, #9f481b 62%, #b4531f 75%, #ca5e23 88%, #e06a26 100%);
+  background: linear-gradient(in oklch to bottom, var(--ember), var(--haze));
+}
+.band--bleach {
+  color: var(--ink); --fg-2: var(--ink); --link: var(--ink); --link-hover: var(--night); --focus: var(--ink);
+  background: linear-gradient(to bottom, #e06a26 0%, #e47d41 12%, #e78f59 25%, #e9a170 38%, #ecb187 50%, #eec29f 62%, #f0d1b7 75%, #f2e0d0 88%, #f5efe9 100%);
+  background: linear-gradient(in oklch to bottom, var(--haze), var(--gloed-ground));
+}
+.band--dusk {
+  color: var(--ink); --fg-2: var(--ink); --link: var(--ink); --link-hover: var(--night); --focus: var(--ink);
+  background: linear-gradient(to bottom, #f5efe9 0%, #f5ede5 8%, #f5e8db 17%, #f4e1cb 25%, #f3d6b7 33%, #f2c8a1 42%, #f0b98a 50%, #eda873 58%, #ea975d 67%, #e78649 75%, #e37837 83%, #e16e2b 92%, #e06a26 100%);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 72px;
+  background: var(--gloed-ground);
+}
+body {
+  margin: 0;
+  background: var(--gloed-ground);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+figure { margin: 0; }
+h1, h2, h3, h4 {
+  font-family: var(--f);
+  font-weight: 760;
+  font-stretch: var(--semi);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+p { margin: 0; }
+p + p { margin-top: 1em; }
+ul, ol { margin: 0; padding: 0; }
+dl, dd { margin: 0; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+a { color: var(--link, var(--ink)); text-decoration-thickness: 0.07em; text-underline-offset: 0.2em; }
+a:hover { color: var(--link-hover, var(--hover)); text-decoration-thickness: 0.12em; }
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; border-radius: 2px; }
+#main:focus { outline: none; }
+
+.skip {
+  position: absolute; left: 12px; top: -100px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 12px 18px;
+  font-weight: 600; text-decoration: none; border-radius: 6px;
+}
+.skip:focus { top: 12px; color: var(--paper); outline-color: var(--glow); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+/* reading */
+.prose {
+  font-size: var(--step-text);
+  line-height: 1.62;
+  letter-spacing: 0.003em;
+  max-width: 34em;
+}
+.prose ul { padding-left: 1.1em; }
+.prose li + li { margin-top: .5em; }
+.prose ul + p, .prose p + ul { margin-top: 1em; }
+
+/* the world's type: expanded, uppercase only where it is a name or a scene title */
+.wide { font-stretch: var(--wide); font-weight: 800; letter-spacing: -0.01em; }
+
+/* Nothing may widen the page: the low sun, floor shadows and turning objects
+   reach past the edges on purpose. clip (unlike hidden) makes no scroll
+   container, so sticky asides keep working. */
+body > :is(header, main, nav, footer), .hero, .next-band { overflow-x: clip; }
+
+/* ---------- header ---------- */
+.site-header { padding-block: clamp(18px, 2.4vw, 28px); position: relative; z-index: 2; }
+.site-header .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.wordmark {
+  font-weight: 800; font-stretch: var(--wide); font-size: var(--step-0); letter-spacing: 0;
+  text-transform: uppercase;
+  color: inherit; text-decoration: none; white-space: nowrap;
+}
+.wordmark:hover { color: inherit; }
+.nav { margin-left: auto; }
+.nav ul { list-style: none; display: flex; gap: clamp(14px, 2.6vw, 36px); }
+.nav a {
+  color: inherit; text-decoration: none; font-weight: 560; white-space: nowrap;
+  padding-block: 6px; border-bottom: 2px solid transparent;
+}
+.nav a:hover { color: inherit; border-bottom-color: currentColor; }
+.nav a[aria-current] { border-bottom-color: currentColor; }
+
+/* The header stays at the top while you scroll. js/header.js adds .is-sticky and
+   measures it: only a slim bar stays, with the name (the way back to home) and
+   the menu on it. The bar takes the colour of the part of the page under it. */
+.site-header.is-sticky { position: sticky; top: var(--stick, 0px); z-index: 20; }
+.page-home .site-header.is-sticky { position: sticky; top: var(--stick, 0px); z-index: 20; margin-bottom: calc(var(--head) * -1); }   /* takes no room, like before */
+.site-header.is-sticky::before {
+  content: ""; position: absolute; z-index: -1; inset: var(--bar-top, 0px) 0 auto; height: var(--bar, 100%);
+  background: var(--bar-bg, var(--gloed-ground)); opacity: 0;
+}
+.site-header.is-stuck::before { opacity: 1; }
+.site-header.is-stuck { background: none; border-color: transparent; pointer-events: none; }
+.site-header.is-stuck :is(.wordmark, .nav) { pointer-events: auto; }
+.site-header.is-stuck:not(.is-menu) { color: var(--night); --fg: var(--night); --link: var(--night); --link-hover: var(--night); --focus: var(--night); }
+.site-header.is-stuck.on-night:not(.is-menu) { color: var(--on-night); --fg: var(--on-night); --link: var(--on-night); --link-hover: var(--on-night); --focus: var(--glow); }
+/* on home the name is the title of the page, so the bar only shows it once that is gone */
+.wordmark--home { visibility: hidden; }
+.is-stuck .wordmark--home { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .site-header.is-stuck::before { transition: background-color 140ms linear; } }
+@media (forced-colors: active) { .site-header.is-stuck::before { background: Canvas; border-bottom: 1px solid CanvasText; } }
+@media print { .site-header.is-sticky { position: static; } }
+
+/* ---------- buttons ---------- */
+.action {
+  display: inline-flex; align-items: center; gap: .55em;
+  min-height: 48px; padding: 0 22px;
+  background: var(--ink); color: var(--paper);
+  font-weight: 620; font-size: var(--step-0);
+  text-decoration: none; border-radius: 999px;
+}
+.action:hover { background: var(--night); color: var(--paper); box-shadow: 0 0 0 3px var(--glow); }
+.s-night .action { background: var(--paper); color: var(--night); }
+.s-night .action:hover { background: #fff; color: var(--night); }
+.textlink { font-weight: 640; }
+
+/* ==========================================================================
+   HOME
+   ========================================================================== */
+
+/* ---------- the first screen: night, the sun just under the horizon behind the phone ---------- */
+/* The menu floats over the night instead of sitting on its own strip: a strip
+   with its own background cut the light round the phone off in a straight line. */
+.page-home .site-header {
+  position: absolute; z-index: 3; top: 0; left: 0; right: 0;
+  background: none;
+}
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100svh;
+  /* room for the floating menu: its padding plus one line of nav text */
+  padding-top: calc(2 * clamp(18px, 2.4vw, 28px) + 1.5 * var(--step-0));
+  padding-bottom: clamp(72px, 8vh, 96px);
+  background-color: #7d300c;
+  /* burnt brown at the top, orange from the middle down. The slope at the end is
+     the slope the dawn below starts with (a kink in a gradient reads as a line). */
+  background-image: linear-gradient(to bottom, #311105 0%, #571f09 20%, #83310b 48%, #a03e0e 84%, #c45517 100%);
+  background-image: linear-gradient(in oklch to bottom, #311105 0%, #571f09 20%, #83310b 48%, #a03e0e 84%, #c45517 100%);
+}
+/* the low sun: one wide light centred on the seam with the dawn, so it runs on
+   below this screen. It rises behind the phone and thins out before the text. */
+.hero::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: var(--sun-x, 82%); bottom: 0;
+  width: min(108vw, 2060px); height: 200%;
+  transform: translate(-50%, 50%);
+  background: radial-gradient(closest-side, rgb(243 152 78 / .72) 0%, rgb(242 148 74 / .69) 9%, rgb(238 138 64 / .6) 20%, rgb(233 124 52 / .47) 33%, rgb(228 113 43 / .32) 48%, rgb(224 106 38 / .17) 64%, rgb(224 106 38 / .06) 81%, rgb(224 106 38 / 0) 100%);
+}
+/* a grain of one or two steps of brightness, too fine to see: it breaks up the
+   stripes a screen makes of a large dark gradient */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("../img/korrel.png");
+}
+.hero .grid { align-items: start; row-gap: var(--space-m); }
+.hero__text { grid-column: 1 / span 7; }
+.mast {
+  margin: clamp(0px, 1vh, 12px) 0 clamp(28px, 4.5vh, 56px);
+  font-size: min(8.1vw, 7.6rem);
+  font-stretch: var(--wide); font-weight: 820; text-transform: uppercase;
+  line-height: .84; letter-spacing: -0.012em;
+}
+.mast span { display: block; }
+.hero__text h1 {
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.9rem);
+  font-stretch: var(--semi); font-weight: 720; line-height: 1.06; letter-spacing: -0.02em;
+  max-width: 14em;
+}
+.hero__lead {
+  margin-top: clamp(18px, 2.2vw, 28px);
+  font-size: var(--step-text); line-height: 1.58; max-width: 31em; color: var(--on-night);
+}
+.hero__lead .defensie { display: block; margin-top: .6em; }
+.hero__stage { margin-top: clamp(22px, 3vh, 32px); display: grid; justify-items: start; gap: 18px; }
+.hero__stage p { max-width: 29em; font-size: var(--step-1); font-weight: 660; line-height: 1.4; color: var(--on-night); text-wrap: pretty; }
+.heel { white-space: nowrap; }
+/* to the contact card at the end of the page: the same photo card, small */
+.hero__card { display: inline-flex; align-items: center; gap: 18px; font-size: var(--step-0); font-weight: 640; color: var(--on-night); text-decoration: none; }
+.hero__card img { width: 46px; height: auto; margin-left: 5px; border-radius: 6px; rotate: -7deg; box-shadow: 0 6px 14px rgb(22 8 3 / .38); }
+.hero__card:hover { color: #ffcb99; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__card { transition: color 180ms ease-out; }
+  .hero__card img { transition: rotate 260ms cubic-bezier(.2, .8, .3, 1), translate 260ms cubic-bezier(.2, .8, .3, 1); }
+  .hero__card:is(:hover, :focus-visible) img { rotate: 3deg; translate: 5px -2px; }
+  /* first scroll down: the card tips over to the right and stays there (js/site.js) */
+  .hero__card.is-om img { rotate: 7deg; animation: kaart-om 1000ms linear; }
+  .hero__card.is-om:is(:hover, :focus-visible) img { rotate: -3deg; }
+}
+@keyframes kaart-om {
+  0% { rotate: -7deg; animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  32% { rotate: 14deg; animation-timing-function: ease-in-out; }
+  54% { rotate: 2deg; animation-timing-function: ease-in-out; }
+  76% { rotate: 9.5deg; animation-timing-function: ease-in-out; }
+  100% { rotate: 7deg; }
+}
+@media (min-width: 1200px) { .hero__stage .los { display: block; } }
+
+.hero__demo {
+  grid-column: 8 / span 5;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: clamp(0px, 1vh, 12px);
+}
+.hero__demo .iphone { --device-w: clamp(300px, calc((100svh - 140px) * .46), 372px); }
+
+/* fallback content of the demo, before or without the component */
+.iphone__screen > .swipe-demo { position: absolute; inset: 0; }
+.swipe-demo > .swipe-demo__fallback { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 3D objects (shared/components/object3d), lit by the low sun ----------
+   The hero phone stands in front of the sun and only throws a dark shadow. The
+   screen stays fully operable (the module freezes the tilt while you press inside it). */
+.hero__phone { --p3d-shadow: #0a0401; }
+/* on the paper: a warm ground shadow, the long one comes from the object itself */
+.demo-stage__object { --p3d-shadow: #3a1606; }
+.mag3d { --m3d-shadow: #3a1606; --m3d-shade: #160803; margin-inline: auto; }
+.project__media .mag3d { --m3d-w: 360px; }
+.mag3d--hero { --m3d-w: 400px; }
+
+/* a flat device on the paper: the same low sun from the upper left
+   (not on a 3D phone: that one throws its own shadow on the ground) */
+.s-paper .iphone:not(.p3d--3d .iphone) .iphone__body, .band--bleach .iphone__body {
+  box-shadow:
+    inset 0 0 0 0.25cqw rgba(255, 255, 255, .18),
+    inset 0 0 0.6cqw rgba(0, 0, 0, .45),
+    0.4cqw 0.6cqw 1cqw rgba(28, 15, 9, .18),
+    5cqw 8cqw 10cqw -3cqw rgba(60, 22, 6, .30),
+    14cqw 22cqw 26cqw -10cqw rgba(185, 70, 14, .26);
+}
+
+/* ---------- the haze scene: the light comes up, the picture melts into it ----------
+   Between the night and the scene there used to be a full screen of gradient.
+   Now the dawn is a short strip: the sun on the seam does the work. */
+.work > .band--dawn {
+  position: relative; z-index: 0;
+  min-height: 0; height: clamp(88px, 12svh, 140px);
+  background: linear-gradient(in oklch to bottom, #c45517 0%, #d8631f 52%, #de6824 78%, #e06a26 100%);
+}
+.mag3d-link { display: block; width: 100%; color: inherit; }
+/* with JS the magazine opens the case page on a click; the text link stays the way for keyboard and screen readers */
+.mag3d-link[data-href] { cursor: pointer; }
+.scene {
+  position: relative;
+  background: var(--haze); color: var(--night);
+  --link: var(--night); --link-hover: var(--night); --focus: var(--night);
+}
+.scene__frame {
+  position: relative;
+  height: min(clamp(560px, 100svh, 1160px), 56vw);
+}
+.scene__frame > [data-haze], .scene__frame > .scene__img { position: absolute; inset: 0; }
+.scene__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 55%; }   /* the same point as data-haze-focus */
+/* without fx (no JS): a soft mask melts the edges into the page colour.
+   Once fx/haze.js runs it adds .fx-haze-atmos, whose own feathered mask takes over. */
+.scene__img:not(.fx-haze-atmos) img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 80%, transparent 100%);
+}
+.scene__frame canvas[data-dust] { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene__title {
+  position: absolute; z-index: 2; left: 0; right: 0; top: clamp(16px, 3svh, 32px);
+}
+/* PROJECTEN runs from edge to edge in the open sky, above the rock and above
+   Pieter. The size follows the box: 100cqw is exactly one line of the word. */
+.scene__title .wrap { width: min(100% - 2 * var(--gutter), 1761px); container-type: inline-size; }
+.scene__title h2 {
+  font-size: 12.76cqw; margin-left: -.066em; white-space: nowrap;
+  font-stretch: var(--wide); font-weight: 820; text-transform: uppercase;
+  line-height: .8; letter-spacing: -0.01em; color: var(--night);
+}
+
+/* ---------- work list ----------
+   Each project is a full-width band (so it can carry its own light), with the
+   reading column inside it. */
+.work-list { position: relative; }
+.work-list.band { min-height: 0; }
+.project { position: relative; isolation: isolate; }
+.project > .wrap { padding-block: var(--space-m) var(--space-l); }
+.project + .project > .wrap { border-top: 3px solid var(--proj, var(--rule)); }
+/* the light of the hero reaches down to here on a phone: it shines behind the text, not over it */
+.work-list > .project { z-index: 1; }
+.project .grid { align-items: start; row-gap: var(--space-m); }
+
+/* The low sun follows you down the list. Each project has one soft light
+   behind it, at full height of the section so it reaches zero at the top and
+   bottom edge (no seam). home.js slides it from left to right while the
+   section passes (--sun-pos 0 to 1). Without motion it rests at 30%. */
+.project::before {
+  content: ""; position: absolute; inset: 0 -60%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse min(70vw, 900px) 50% at 50% 50%,
+    rgb(246 162 90 / calc(.30 * var(--gloed-sun))) 0%,
+    rgb(224 106 38 / calc(.12 * var(--gloed-sun))) 45%,
+    rgb(224 106 38 / 0) 100%);
+  /* the box is far wider than the screen, so moving it never shows its side */
+  transform: translateX(calc((var(--sun-pos, .3) - .5) * 84vw));
+}
+.project__text h3 {
+  font-size: clamp(2.2rem, 1.3rem + 2.8vw, 3.75rem);
+  font-stretch: var(--wide); font-weight: 800; letter-spacing: -0.02em; line-height: .98;
+}
+.project__text h3 a { color: inherit; text-decoration: none; }
+.project__text h3 a:hover { color: inherit; text-decoration: underline; text-decoration-thickness: .06em; }
+.project__line {
+  margin-top: 18px;
+  font-size: var(--step-text); line-height: 1.55; max-width: 30em;
+}
+.project__facts { margin-top: 22px; color: var(--fg-2, var(--ink-2)); font-size: var(--step--1); line-height: 1.5; }
+.project__facts li { list-style: none; }
+.project__facts .project__rol { margin-top: 10px; max-width: 30em; color: inherit; }
+.project__text .textlink { display: inline-block; margin-top: 22px; }
+
+/* SwipeLibrary: three real screens of one app */
+.project--swipe .project__text { grid-column: 1 / span 4; position: sticky; top: 80px; }
+.project--swipe .project__media { grid-column: 5 / span 8; display: block; }
+.phones {
+  display: flex; justify-content: flex-end; align-items: flex-start;
+  gap: clamp(16px, 2.6vw, 40px);
+}
+.phones .iphone { --device-w: clamp(150px, 16vw, 248px); }
+.phones .iphone:nth-child(1), .phones .iphone:nth-child(3) { margin-top: clamp(32px, 5vw, 80px); }
+.phones .iphone__screen > img { object-position: top center; }
+
+/* Wayland: the same three phones, on the other side */
+.project--wayland .project__media { grid-column: 1 / span 8; display: block; }
+.project--wayland .project__text { grid-column: 9 / span 4; position: sticky; top: 80px; }
+.project--wayland .phones { justify-content: flex-start; }
+
+/* a before/after inside a phone */
+.screen-compare { position: absolute; inset: 0; }
+.screen-compare > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.screen-compare { --cmp-focus: var(--glow); --cmp-label-bg: rgba(22, 8, 3, .78); }
+.screen-compare .compare__label { top: auto; bottom: 22px; font-family: var(--f); font-weight: 640; }
+.screen-compare .compare__label--before { left: 14px; }
+.screen-compare .compare__label--after { right: 14px; }
+
+/* SENSA opens the list, on the ground the scene leaves behind. The magazine
+   comes up out of the haze right under the rock, larger than the other objects,
+   and the name is set one size up. The ground goes to paper by way of apricot
+   (the ramp of .band--dusk, turned round), so the ochre cover sits in its own
+   family of colours. */
+.work-list.band--bleach {
+  background: linear-gradient(to bottom, #e06a26 0%, #e16e2b 8%, #e37837 17%, #e78649 25%, #ea975d 33%, #eda873 42%, #f0b98a 50%, #f2c8a1 58%, #f3d6b7 67%, #f4e1cb 75%, #f5e8db 83%, #f5ede5 92%, #f5efe9 100%);
+}
+.project--sensa > .wrap { padding-top: clamp(20px, 3.4vh, 40px); }
+.project--sensa .project__text { grid-column: 1 / span 6; align-self: center; }
+.project--sensa .project__text h3 { font-size: clamp(3.4rem, 1.4rem + 5vw, 6.75rem); line-height: .86; margin-left: -.045em; }
+.project--sensa .project__line { margin-top: clamp(20px, 2vw, 32px); }
+.project--sensa .project__media { grid-column: 7 / span 6; display: flex; justify-content: center; }
+.project--sensa .mag3d { --m3d-w: clamp(320px, 25vw, 470px); }
+.project__client { font-weight: 600; }
+
+/* Valheim: the number, then the icon system */
+.project--valheim .project__number { grid-column: 1 / span 7; }
+.project--valheim .project__text { grid-column: 8 / span 5; }
+.project--valheim .project__media { grid-column: 1 / -1; display: block; position: relative; }
+.bignum {
+  display: block;
+  font-size: clamp(4.2rem, 0.6rem + 10.5vw, 11rem);
+  font-stretch: var(--wide); font-weight: 820; letter-spacing: -0.03em;
+  line-height: .85; font-variant-numeric: tabular-nums lining-nums;
+}
+.bignum-label { display: block; margin-top: 18px; font-size: var(--step-1); font-weight: 560; }
+.bignum-note { display: block; margin-top: 12px; max-width: 30em; font-size: var(--step-text); line-height: 1.5; color: var(--fg-2, var(--ink-2)); }
+.sheet { border-radius: 8px; box-shadow: var(--shadow-object); width: 100%; }
+
+/* ---------- about (short) ---------- */
+.about-short { position: relative; isolation: isolate; padding-block: var(--space-l); border-top: 1px solid var(--rule); }
+.about-short .grid { align-items: center; row-gap: var(--space-m); }
+.about-short__photo { grid-column: 2 / span 4; max-width: 440px; position: relative; }
+.about-short__photo img { border-radius: 4px; width: 100%; box-shadow: var(--shadow-object); }
+.about-short__text { grid-column: 7 / span 6; }
+.about-short__title { font-size: clamp(1.9rem, 1rem + 2.5vw, 3.5rem); font-weight: 760; font-stretch: var(--semi); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }
+.about-short__text .prose { margin-top: 24px; }
+.about-short__text .textlink { display: inline-block; margin-top: 24px; }
+.section-title { font-size: var(--step-3); letter-spacing: -0.02em; }
+
+/* ---------- Over mij: what he is looking for ---------- */
+.seek { padding-block: var(--space-l); border-top: 1px solid var(--rule); scroll-margin-top: 48px; }
+.seek .grid { row-gap: var(--space-s, 28px); align-items: end; }
+.seek__title { max-width: 14em; font-size: clamp(1.9rem, 1rem + 3.4vw, 4.4rem); font-weight: 760; font-stretch: var(--semi); line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; }
+:is(.seek__title, .about-short__title) .key { color: var(--mid); }
+.seek .grid .seek__title { grid-column: 1 / span 7; }
+.seek__text { grid-column: 8 / span 5; }
+.seek--full .grid { align-items: start; }
+/* Over mij: follows the big statement on the same paper, so no rule, and the heading is a step smaller */
+.seek--full { border-top: 0; padding-bottom: 0; }
+.seek--full .seek__title { max-width: 12em; font-size: clamp(1.7rem, 1rem + 2.3vw, 3.3rem); }
+.seek__text .textlink { display: inline-block; margin-top: 24px; }
+
+/* the ending of every page is in css/ending.css */
+
+@media (max-width: 880px) {
+  .next-band { min-height: 54svh; }
+}
+
+/* ==========================================================================
+   CASE PAGES
+   ========================================================================== */
+.back { display: inline-block; font-weight: 640; font-size: var(--step--1); margin-bottom: clamp(20px, 3vw, 36px); }
+
+.case-top { padding-top: clamp(8px, 2vw, 24px); padding-bottom: var(--space-m); }
+.page-case .site-header { border-top: 4px solid var(--proj, transparent); }
+.case-top .grid { row-gap: var(--space-m); align-items: start; }
+.case-top__text { grid-column: 1 / span 7; }
+.case-top__hero { grid-column: 8 / span 5; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; }
+.case-title { display: flex; align-items: center; gap: clamp(14px, 2vw, 24px); }
+.case-title img { width: clamp(56px, 7vw, 92px); height: auto; border-radius: 22%; box-shadow: 0 0 0 1px rgba(28,15,9,.08), 6px 10px 16px -6px rgba(90,34,8,.4); }
+/* a product keeps the case of its own name: wide, but not forced to capitals */
+.case-top h1 {
+  font-size: min(5.4vw, 5.6rem);
+  font-stretch: var(--wide); font-weight: 820;
+  letter-spacing: -0.025em; line-height: .92; min-width: 0;
+}
+@media (max-width: 380px) { .case-title { gap: 12px; } .case-title img { width: 48px; } }
+.lead {
+  margin-top: clamp(20px, 2.6vw, 32px);
+  font-size: clamp(1.35rem, 1.05rem + 1.2vw, 2rem);
+  line-height: 1.3; font-weight: 440; max-width: 22em; text-wrap: pretty;
+}
+.case-top .action { margin-top: 28px; }
+.case-note { margin-top: 20px; font-size: var(--step-text); line-height: 1.55; max-width: 32em; color: var(--fg-2, var(--ink-2)); }
+
+.meta {
+  grid-column: 1 / span 7;
+  display: grid; grid-template-columns: max-content 1fr; gap: 12px 28px;
+  border-top: 1px solid var(--rule); padding-top: 24px;
+  font-size: var(--step-0); line-height: 1.45;
+}
+.meta dt { font-weight: 680; }
+.meta dd { grid-column: 2; max-width: 34em; }
+.meta dd + dd { margin-top: -8px; }
+
+.case-hero-phone { --device-w: clamp(240px, 26vw, 340px); }
+
+.summary { padding-block: var(--space-m); border-top: 1px solid var(--rule); }
+.summary .grid { row-gap: var(--space-m); }
+.summary__quote { grid-column: 1 / span 8; }
+.quote {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.4rem);
+  line-height: 1.28; font-weight: 460; letter-spacing: -0.01em; text-wrap: pretty;
+  hanging-punctuation: first;
+}
+.summary__text { font-size: clamp(1.3rem, 1.1rem + .8vw, 1.75rem); line-height: 1.45; max-width: 30em; }
+.facts {
+  grid-column: 1 / -1; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 var(--col-gap);
+}
+.facts li {
+  border-top: 2px solid currentColor; padding-top: 14px; padding-bottom: 8px;
+  font-size: var(--step-1); font-weight: 640; line-height: 1.3; letter-spacing: -0.01em;
+}
+.facts-note { grid-column: 1 / span 8; font-size: var(--step-text); color: var(--fg-2, var(--ink-2)); }
+.summary--side .summary__quote, .summary--side .summary__text { grid-column: 1 / span 7; }
+.summary--side .facts { grid-column: 9 / span 4; grid-row: 1; display: block; align-self: start; }
+.summary--side .facts li { border-top-width: 1px; border-color: var(--rule); padding-block: 14px; font-size: var(--step-0); }
+.summary--side .facts li:first-child { border-top: 2px solid var(--ink); }
+.summary--side .jump { grid-row: 2; }
+.facts--ledger { display: block; grid-column: 1 / span 8; }
+.facts--ledger li { border-top: 1px solid var(--rule); padding-block: 16px; font-size: var(--step-2); font-weight: 680; letter-spacing: -0.02em; }
+.facts--ledger li:first-child { border-top: 2px solid var(--ink); }
+.facts--ledger + .facts-note { margin-top: calc(-1 * var(--space-m) + 12px); }
+.portal { max-width: 1152px; justify-self: center; width: 100%; }
+
+.jump { grid-column: 1 / -1; }
+.jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 32px; }
+.jump a { display: inline-block; padding-block: 8px; font-weight: 560; font-size: var(--step-0); }
+
+/* chapters */
+.chapter { padding-block: var(--space-l) 0; }
+.chapter .grid { row-gap: var(--space-m); align-items: start; }
+.chapter h2 { font-size: var(--step-3); letter-spacing: -0.025em; max-width: 14em; }
+.chapter__text { grid-column: 1 / span 7; }
+.chapter__text .prose { margin-top: clamp(20px, 2.4vw, 32px); }
+.chapter__aside { grid-column: 9 / span 4; display: flex; flex-direction: column; align-items: center; gap: var(--space-m); position: sticky; top: 80px; }
+.chapter__wide { grid-column: 1 / -1; }
+.chapter__wide--inset { grid-column: 3 / span 10; }
+.chapter__wide--left { grid-column: 1 / span 10; }
+.spread-img--bleed { box-shadow: none; }
+.chapter--plain .chapter__text { grid-column: 1 / span 8; }
+.chapter--flip .chapter__text { grid-column: 7 / span 6; grid-row: 1; }
+.chapter--flip .chapter__aside { grid-column: 1 / span 5; grid-row: 1; position: static; }
+.chapter--stack .chapter__text { grid-column: 3 / span 7; }
+.chapter__full { grid-column: 1 / -1; margin-top: var(--space-s); }
+.chapter__full img { width: 100%; }
+.bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+.bleed img { width: 100%; }
+.bleed figcaption { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+
+.figure-caption, figcaption.caption { margin-top: 14px; font-size: var(--step--1); color: var(--fg-2, var(--ink-2)); line-height: 1.45; max-width: 40em; }
+.artefact { border-radius: 6px; box-shadow: var(--shadow-object); background: #fff; }
+.artefact--flat { border-radius: 4px; box-shadow: 0 0 0 1px var(--rule), 18px 26px 40px -24px rgba(90, 34, 8, .3); }
+
+.rules { list-style: none; margin-top: 32px; }
+.rules li {
+  font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 640; line-height: 1.3;
+  letter-spacing: -0.01em; padding-block: 18px; border-top: 1px solid var(--rule); max-width: 30em;
+}
+.rules li:last-child { border-bottom: 1px solid var(--rule); }
+
+[data-reveal] { --reveal-duration: var(--dur-3); }
+.phone-row { display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 48px); justify-content: center; align-items: flex-start; }
+.phone-row .iphone { --device-w: clamp(200px, 22vw, 280px); }
+
+/* the second demo: no tinted band, the phone itself is the object */
+.demo-stage { padding-block: var(--space-l) var(--space-m); }
+.demo-stage .grid { align-items: center; row-gap: var(--space-m); }
+.demo-stage__text { grid-column: 1 / span 5; }
+.demo-stage__text h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.demo-stage__text .prose { margin-top: 24px; }
+.demo-stage__phone { grid-column: 7 / span 6; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.demo-stage__phone .iphone { --device-w: clamp(320px, 28vw, 372px); }
+
+/* SwipeLibrary: earlier builds, a strip of real screenshots */
+.builds { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) clamp(0px, 1vw, 14px) repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 18px); }
+.builds-figure .caption { margin-top: 20px; }
+.builds a { display: block; border-radius: 10px; }
+.builds img { width: 100%; height: auto; border-radius: 10px; box-shadow: 6px 10px 18px -8px rgba(60, 22, 6, .4); background: #111; }
+.builds li:nth-child(3) { grid-column-start: 4; }
+.kiosk { width: min(100%, 820px); }
+.chapter--stack .kiosk { grid-column: 3 / -1; }
+.kiosk img { width: 100%; height: auto; }
+
+.swatches { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin-top: 36px; }
+.swatch__chip { aspect-ratio: 3 / 4; border-radius: 4px; }
+.swatch p { margin-top: 12px; font-weight: 640; line-height: 1.3; }
+.swatch .num { display: block; font-weight: 400; color: var(--fg-2, var(--ink-2)); }
+
+.flip-section { padding-top: var(--space-l); }
+.flip-section h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.flip-section .prose { margin-top: 16px; color: var(--fg-2, var(--ink-2)); }
+.flipbook-wrap { margin-top: var(--space-m); }
+.flip-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-s) var(--col-gap); align-items: end; }
+.facts--stack { display: block; grid-column: auto; }
+.facts--stack li { border-top: 1px solid var(--rule); padding-block: 12px; font-size: var(--step-0); }
+.facts--stack li:first-child { border-top: 2px solid var(--ink); }
+.flipbook-wrap > [data-flipbook] { max-width: 1180px; margin-inline: auto; }
+.flipbook-fallback { display: flex; gap: 0; justify-content: center; }
+.flipbook-fallback img { width: 50%; max-width: 520px; box-shadow: var(--shadow-object); }
+[data-flipbook] { --fb-control-fg: var(--ink); --fb-control-border: var(--ink); --fb-focus: var(--ink); --fb-page-bg: #fff; }
+
+.credit { margin-top: var(--space-m); font-size: var(--step--1); color: var(--fg-2, var(--ink-2)); max-width: 44em; }
+
+.video-figure { position: relative; }
+.video-figure video { width: 100%; border-radius: 6px; background: #1c0f09; box-shadow: var(--shadow-object); }
+
+/* ---------- next project: every case ends walking into the light ---------- */
+.next-band { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(420px, 68svh, 700px); margin-top: var(--space-l); }
+.next a {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--col-gap);
+  padding-block: var(--space-m) var(--space-l); text-decoration: none; color: var(--night);
+}
+.next__label { display: block; font-size: var(--step-1); font-weight: 640; }
+.next__title {
+  display: block; margin-top: 10px;
+  font-size: clamp(2.8rem, 0.8rem + 8vw, 9rem); font-stretch: var(--wide); font-weight: 820;
+  text-transform: uppercase; letter-spacing: -0.02em; line-height: .86;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 0.05em; text-underline-offset: 0.1em;
+}
+.next__title--long { font-size: min(6.8rem, 7.8vw); }  /* SwipeLibrary is 9.7em wide: it must fit beside the thumb */
+.next a:hover .next__title { color: var(--night); text-decoration-color: currentColor; }
+.next a:focus-visible { outline-color: var(--night); }
+.next__thumb { width: clamp(110px, 14vw, 200px); }
+.next__thumb .iphone { --device-w: 100%; }
+.next__thumb img.flat { box-shadow: 18px 26px 40px -18px rgba(22, 8, 3, .55); border-radius: 4px; }
+.next__thumb .iphone, .next__thumb .iphone__body, .next__thumb .iphone__bezel, .next__thumb .iphone__screen { display: block; }
+.next__thumb--wide { width: clamp(200px, 26vw, 400px); }
+.next__thumb .flat { width: 100%; }
+
+/* the Valheim laptop, the same picture and shadow as in the menu */
+.next__thumb--laptop { position: relative; width: clamp(210px, 22.5vw, 430px); }
+.next__thumb--laptop::before {
+  content: ""; position: absolute; left: 50%; bottom: 2%; width: 104%; height: 30%; transform: translateX(-50%);
+  background: url("../img/menu/schaduw.webp") 50% 50% / 100% 100% no-repeat;
+}
+.next__thumb .laptop { position: relative; display: block; width: 100%; height: auto; }
+
+/* hero variants */
+.case-top--wide .case-top__text { grid-column: 1 / span 7; }
+.case-top--wide .meta { grid-column: 8 / span 5; grid-row: 1; align-self: end; grid-template-columns: max-content 1fr; }
+.case-top--wide .case-top__hero { grid-column: 1 / -1; grid-row: auto; }
+.cover { width: min(100%, 420px); box-shadow: var(--shadow-object); }
+
+.page-img { width: min(100%, 420px); box-shadow: var(--shadow-object); }
+.spread-img { width: 100%; box-shadow: var(--shadow-object); }
+.chapter__aside--wide { grid-column: 8 / span 5; }
+.chapter__wide--device { display: flex; justify-content: center; }
+.chapter__wide--device .macbook { --device-w: min(100%, 980px); }
+.chapter__sub { margin-top: var(--space-m); font-size: var(--step-2) !important; }
+
+.pair { display: flex; gap: var(--col-gap); align-items: flex-start; justify-content: center; }
+.pair .iphone { --device-w: clamp(200px, 22vw, 290px); }
+.pair__board { width: min(100%, 560px); }
+
+.result { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--col-gap); align-items: start; }
+.store-row {
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 14px; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+}
+.store-row ul { list-style: none; display: flex; gap: 14px; }
+.store-row li { flex: 0 0 auto; width: clamp(140px, 14vw, 180px); scroll-snap-align: start; }
+.store-row img { width: 100%; border-radius: 8px; }
+.result__icons { margin-top: var(--space-m); width: 100%; }
+
+/* ==========================================================================
+   OVER MIJ
+   ========================================================================== */
+.about-top { padding-top: clamp(8px, 2vw, 24px); padding-bottom: var(--space-l); }
+.about-top .grid { row-gap: var(--space-m); align-items: end; }
+.about-top__text { grid-column: 1 / span 6; }
+.about-top__text h1 {
+  font-size: clamp(2.6rem, 0.9rem + 6vw, 7rem); font-stretch: var(--wide); font-weight: 820;
+  letter-spacing: -0.025em; line-height: .9;
+}
+.about-top__text .lead { max-width: 20em; }
+.about-top__photo { grid-column: 7 / span 6; }
+.about-top__photo img { width: 100%; border-radius: 4px; box-shadow: var(--shadow-object); }
+
+.about-block { padding-block: var(--space-l) 0; }
+.about-block .grid { row-gap: var(--space-m); align-items: start; }
+.about-block h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.about-block__text { grid-column: 1 / span 6; }
+.about-block__text .prose { margin-top: 24px; }
+.about-block__media { grid-column: 8 / span 5; }
+.about-block__media img { width: 100%; border-radius: 4px; box-shadow: var(--shadow-object); }
+.about-block__media--low { grid-column: 9 / span 4; }
+.about-block__text--wide { grid-column: 1 / span 8; }
+.about-block__wide { grid-column: 1 / -1; }
+.pull {
+  margin: 32px 0 0; padding: 0;
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 2rem); line-height: 1.32; font-weight: 460;
+  max-width: 24em; hanging-punctuation: first;
+}
+.run-media { display: grid; grid-template-columns: 1fr 1fr; gap: var(--col-gap); align-items: start; }
+.run-media img, .run-media video { width: 100%; border-radius: 4px; box-shadow: var(--shadow-object); }
+.about-end { padding-block: var(--space-l); }
+.about-end .mail-line { margin-top: 28px; font-weight: 680; font-size: var(--step-2); letter-spacing: -0.015em; }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .project--swipe .project__text { grid-column: 1 / span 5; }
+  .project--swipe .project__media { grid-column: 6 / span 7; }
+  .project--wayland .project__media { grid-column: 1 / span 7; }
+  .project--wayland .project__text { grid-column: 8 / span 5; }
+}
+
+@media (min-width: 881px) and (max-width: 1100px) {
+  .project--wayland .phones .iphone { --device-w: 14.4vw; }
+}
+
+@media (max-width: 880px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+
+  .hero { padding-bottom: var(--space-l); }
+  .hero__demo { padding-top: 8px; }
+  .hero__demo .iphone { --device-w: min(100vw - 2 * var(--gutter) - 24px, 360px); }
+  .hero { --sun-x: 50%; }
+  .hero::before { width: 230vw; height: 170%; }
+  .mast { font-size: 14.6vw; margin-bottom: 28px; }
+  .demo-stage__phone .iphone { --device-w: min(100vw - 2 * var(--gutter) - 24px, 372px); }
+  .builds-scroll { overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding: 8px var(--gutter) 32px; scrollbar-width: none; }
+  .builds-scroll::-webkit-scrollbar { display: none; }
+  .builds { display: flex; gap: 12px; }
+  .builds li { flex: 0 0 40vw; scroll-snap-align: start; }
+  .summary--side .facts li:first-child { border-top-width: 2px; }
+
+  .project--swipe .project__text { position: static; }
+  .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 40px 6px 56px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phones .iphone { --device-w: 62vw; scroll-snap-align: center; }
+  .phones .iphone:nth-child(n) { margin-top: 0; }
+
+  .project--wayland .project__text { order: -1; position: static; }
+
+  .about-short__photo { max-width: 440px; }
+
+  .case-top__hero { order: 3; }
+  .meta, .case-top--wide .meta { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .meta dd { grid-column: 1; }
+  .meta dd + dt { margin-top: 14px; }
+  .meta dd + dd { margin-top: 0; }
+  .chapter__aside { position: static; }
+  .demo-stage__text { order: 0; }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .next a { grid-template-columns: 1fr; }
+  .next__thumb { display: none; }
+  .next__thumb--laptop { display: block; justify-self: center; width: min(62vw, 300px); margin-top: 12px; }
+  .next__title--long { font-size: 8.8vw; }
+  .result { grid-template-columns: minmax(0, 1fr); }
+  .phone-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding: 8px var(--gutter) 40px; scrollbar-width: none; }
+  .phone-row::-webkit-scrollbar { display: none; }
+  .phone-row .iphone { --device-w: 62vw; flex: 0 0 auto; scroll-snap-align: center; }
+  .pair { flex-direction: column; align-items: center; }
+  .chapter__wide--device .macbook { --device-w: 100%; }
+  .run-media { grid-template-columns: 1fr; }
+  .flip-head { grid-template-columns: minmax(0, 1fr); }
+  .scene__title { top: 9%; }
+  .scene__title h2 { font-size: 20cqw; font-stretch: 75%; font-weight: 860; margin-left: -.055em; }   /* narrower letters, so the word stays tall */
+  .case-top h1 { font-size: min(8.6vw, 3.6rem); }
+}
+
+/* phones: the wide name takes its own line, the menu sits under it */
+@media (max-width: 520px) {
+  /* one row on a phone: his first name is the way home, the menu next to it */
+  .site-header .wrap { gap: 12px; }
+  .site-header :is(.wordmark, .nav) { font-size: clamp(.9375rem, 4.3vw, 1.0625rem); }
+  .wordmark { position: relative; padding: 11px 8px; margin: -11px -8px; }
+  .wordmark__last { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav ul { gap: clamp(9px, 3.4vw, 18px); }
+}
+
+@media (forced-colors: active) {
+  .action, .jump a { border: 2px solid ButtonText; }
+  .band, .hero { forced-color-adjust: auto; }
+}
+
+/* ---------- Over: the run, in the haze ---------- */
+.run__in { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--space-l); }
+.run__in h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.run__in .prose { margin-top: 24px; }
+.run__scene { background: var(--haze); color: var(--night); padding-block: var(--space-m); }
+.run__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); align-items: center; gap: var(--col-gap); }
+.run__photo { position: relative; aspect-ratio: 4 / 5; }
+.run__img { position: absolute; inset: 0; }
+.run__img img { width: 100%; height: 100%; object-fit: cover; }
+/* without fx: soft edges into the haze (fx/haze.js feathers them in the shader) */
+.run__img:not(.fx-haze-atmos) img {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.run__photo canvas[data-dust] { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 880px) { .run__grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-s); } }
+.runtime {
+  font-size: min(8.4vw, 8.5rem);
+  font-stretch: var(--wide); font-weight: 820; line-height: .8; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums; color: var(--night);
+}
+@media (max-width: 880px) { .runtime { font-size: 19vw; } }
+.runtime__label {
+  display: block; margin-top: 18px;
+  font-size: var(--step-1); font-weight: 680; font-stretch: var(--semi);
+  line-height: 1.2; letter-spacing: 0;
+}
+.run__out { padding-top: var(--space-m); }
+.run__out .run-media { max-width: 1100px; }
+
+/* ---------- home on small screens ---------- */
+@media (max-width: 880px) {
+  .work > .band--dawn { height: clamp(64px, 10svh, 120px); }
+  .scene__frame { height: clamp(440px, 72svh, 720px); }
+  .project--valheim .project__media { margin-top: 0; }
+}

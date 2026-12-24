@@ -1,0 +1,34 @@
+/* Hardlopen, version with the flat map: the marathon route on a map of Den Haag.
+   Sits where the running photo sits in the other version. */
+.race__map { grid-area: 1 / 2 / span 2 / auto; position: relative; container-type: size; min-height: 100%; }
+.race__sheet {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: max(100cqw, 60cqh); aspect-ratio: 3 / 5;
+}
+.race__sheet img, .race__sheet svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.race__sheet path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.route__all { stroke: var(--paper); stroke-width: 5; opacity: .42; }
+.route__run path { stroke: #ff7d2e; stroke-width: 9; }
+.route__run .route__wide { stroke-width: 44; opacity: .16; }
+.route__run .route__near { stroke-width: 24; opacity: .34; }
+.route__dot { fill: #fff; stroke: #ff7d2e; stroke-width: 8; }
+.race__place {
+  position: absolute; color: var(--paper); font-size: clamp(1rem, 3.2cqw, 1.0625rem); font-weight: 640; line-height: 1.2; white-space: nowrap;
+  text-shadow: 0 0 6px #29130c, 0 0 2px #29130c;
+}
+.race__place--stad { font-size: clamp(1.0625rem, 4.1cqw, 1.375rem); font-weight: 720; font-stretch: var(--semi); }
+/* every five kilometres. They light up when the run gets there */
+.race__km {
+  position: absolute; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--paper); color: var(--night); font-size: .9375rem; font-weight: 760; line-height: 1; letter-spacing: -.02em;
+}
+.race__km.is-ahead { background: #6b4a3a; color: var(--paper); }
+@media (prefers-reduced-motion: no-preference) { .race__km { transition: background-color 160ms linear, color 160ms linear; } }
+@media (max-width: 880px) { .race__km { width: 26px; height: 26px; } }
+.race__osm { position: absolute; left: 14px; bottom: 10px; font-size: .875rem; line-height: 1.4; }
+.race__osm a { color: var(--paper); text-decoration: none; }
+.race__osm a:hover { color: var(--glow); }
+@media (max-width: 880px) {
+  .race__map { grid-area: auto; width: min(100%, 480px); min-height: 0; aspect-ratio: 3 / 5; }
+}

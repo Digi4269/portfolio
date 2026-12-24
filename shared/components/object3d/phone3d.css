@@ -1,0 +1,224 @@
+/* ==========================================================================
+   phone3d.css — gives the CSS iPhone from shared/devices.css a real body:
+   a titanium frame with depth, side buttons, a back with a camera plateau,
+   and a glass reflection that moves with the angle. Load devices.css first.
+   Markup and API: README.md in this folder.
+   ========================================================================== */
+
+/* Theme variables (with fallbacks, so they work on the element or any ancestor):
+   --p3d-shadow (#120a05), --p3d-shadow-strength (1), --p3d-glare (1), --p3d-focus (currentColor). */
+.p3d {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 100%;
+}
+
+/* ---------- only when the 3D body is on (motion allowed, or turn mode) ---------- */
+.p3d--3d .iphone {
+  /* lengths of the iPhone 16 Pro body (71.5 x 149.6 x 8.25 mm), in units of the device width */
+  --p3d-H: calc(100cqw * 149.6 / 71.5);
+  --p3d-T: calc(100cqw * 8.25 / 71.5);
+  --p3d-mid: color-mix(in srgb, var(--edge-1) 55%, var(--edge-2));
+  --p3d-back: color-mix(in srgb, var(--edge-1) 62%, var(--edge-2));
+  perspective: calc(var(--device-w) * 4.6);
+  perspective-origin: 50% 46%;
+}
+.p3d--3d .iphone--black  { --p3d-back: #2c2c2e; --p3d-mid: #48484b; }
+.p3d--3d .iphone--desert { --p3d-back: #c4b29e; }
+
+/* the flat drawing's extras give way to real geometry */
+.p3d--3d .iphone__btn { display: none; }
+.p3d--3d .iphone__screen::after { display: none; }
+.p3d--3d .iphone__body {
+  box-shadow:
+    inset 0 0 0 0.25cqw rgb(255 255 255 / 0.18),
+    inset 0 0 0.6cqw rgb(0 0 0 / 0.45);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.p3d__obj {
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50% calc(var(--p3d-T) / -2);
+}
+.p3d__part { transform-style: preserve-3d; position: absolute; inset: 0; pointer-events: none; }
+
+/* every plane of the body */
+.p3d__f {
+  position: absolute;
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+.p3d__f::after {             /* static shading from the studio light, per plane */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: var(--s, 0);
+}
+
+/* titanium side wall. Top of each strip = back edge, bottom = front edge */
+.p3d__side {
+  height: var(--p3d-T);
+  background: linear-gradient(180deg,
+    var(--edge-3) 0%, var(--edge-2) 6%, var(--edge-1) 13%, var(--p3d-mid) 30%,
+    var(--p3d-mid) 70%, var(--edge-1) 87%, var(--edge-2) 94%, var(--edge-3) 100%);
+}
+.p3d__side::before {         /* brushed highlight along walls that face the light */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 18%, rgb(255 255 255 / 0.5) 46%, transparent 74%);
+  opacity: var(--h, 0);
+}
+.p3d__ant {                  /* antenna band */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.5cqw;
+  background: color-mix(in srgb, var(--edge-3) 70%, var(--edge-1));
+  opacity: 0.85;
+}
+.p3d__port {                 /* USB-C */
+  position: absolute;
+  top: 30%;
+  height: 40%;
+  width: 12.4cqw;
+  margin-left: -6.2cqw;
+  border-radius: 99px;
+  background: radial-gradient(60% 70% at 50% 50%, #3a3a3c, #0a0a0b 70%);
+  box-shadow: inset 0 0 0 0.25cqw #111, 0 0 0 0.1cqw rgb(255 255 255 / 0.25);
+}
+.p3d__grille {
+  position: absolute;
+  top: 38%;
+  height: 24%;
+  width: 13cqw;
+  background: radial-gradient(circle closest-side, #0c0c0d 70%, transparent 100%) 0 0 / 2.17cqw 100% repeat-x;
+}
+.p3d__cc {                   /* camera control: a sapphire window, flush */
+  position: absolute;
+  top: 26%;
+  height: 48%;
+  border-radius: 0.8cqw;
+  background: linear-gradient(180deg, #4b4b4e, #1c1c1e 40%, #2a2a2c 60%, #5a5a5e);
+  box-shadow: inset 0 0 0 0.18cqw color-mix(in srgb, var(--edge-3) 80%, #000);
+}
+
+/* buttons: small boxes standing out of the wall */
+.p3d__key { background: linear-gradient(180deg, var(--edge-1), var(--edge-2) 50%, var(--edge-1)); }
+.p3d__key--cap { background: var(--edge-1); }
+
+/* back */
+.p3d__back {
+  inset: 0;
+  border-radius: 16.6cqw;
+  padding: 1.15cqw;
+  background: linear-gradient(135deg, var(--edge-2) 0%, var(--edge-1) 18%, var(--edge-3) 50%, var(--edge-1) 82%, var(--edge-2) 100%);
+  transform: translateZ(calc(-1 * var(--p3d-T))) rotateY(180deg);
+}
+.p3d__glass {
+  position: absolute;
+  inset: 1.15cqw;
+  border-radius: 15.5cqw;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 40%, rgb(0 0 0 / 0.08)),
+    var(--p3d-back);
+  box-shadow: inset 0 0 0 0.2cqw rgb(0 0 0 / 0.12);
+}
+.p3d__plateau {
+  border-radius: 12cqw;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.04) 45%, rgb(0 0 0 / 0.06)),
+    var(--p3d-back);
+  box-shadow: inset 0 0 0 0.2cqw rgb(255 255 255 / 0.12);
+}
+.p3d__plateau--wall {
+  background: color-mix(in srgb, var(--p3d-back) 78%, #000);
+  box-shadow: none;
+}
+.p3d__flash {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f2efe6 0 30%, #d8d2c0 45%, #8f8b80 70%, #4a4844 100%);
+  box-shadow: 0 0 0 0.35cqw rgb(0 0 0 / 0.18);
+}
+.p3d__lidar {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #2b2b30, #050506 70%);
+  box-shadow: 0 0 0 0.35cqw rgb(0 0 0 / 0.2);
+}
+.p3d__mic {
+  position: absolute;
+  border-radius: 50%;
+  background: #111;
+}
+.p3d__ring {
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 66%, var(--edge-1) 68%, var(--edge-2) 86%, var(--edge-3) 98%, transparent 100%);
+}
+.p3d__lens {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 34%, rgb(255 255 255 / 0.55) 0 2.5%, transparent 4%),
+    radial-gradient(circle at 60% 64%, rgb(120 140 200 / 0.25) 0 6%, transparent 12%),
+    radial-gradient(circle closest-side, #05060a 0 26%, #1b2233 30%, #07080c 36% 52%, #2b2d33 55%, #0e0f12 60% 66%,
+      var(--edge-1) 68%, var(--edge-2) 84%, var(--edge-3) 97%, transparent 100%);
+}
+
+/* glass reflection on the screen: a soft window light that slides with the angle */
+.p3d__glare {
+  position: absolute;
+  z-index: 6;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background: linear-gradient(118deg,
+    rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.085) 44%, rgb(255 255 255 / 0.03) 50%, rgb(255 255 255 / 0) 58%);
+  opacity: calc(0.6 * var(--p3d-glare, 1));
+}
+
+/* soft shadow on the wall behind the phone (flat, so it never turns with the body) */
+.p3d__shadow {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 4%;
+  bottom: 2%;
+  border-radius: 14cqw;
+  pointer-events: none;
+  box-shadow:
+    0 2cqw 4cqw color-mix(in srgb, var(--p3d-shadow, #120a05) calc(22% * var(--p3d-shadow-strength, 1)), transparent),
+    0 8cqw 16cqw -3cqw color-mix(in srgb, var(--p3d-shadow, #120a05) calc(34% * var(--p3d-shadow-strength, 1)), transparent),
+    0 16cqw 28cqw -10cqw color-mix(in srgb, var(--p3d-shadow, #120a05) calc(28% * var(--p3d-shadow-strength, 1)), transparent);
+}
+
+/* will-change all the time, not only while moving: when it came and went with the mouse,
+   Safari on a Mac drew the live screen only while it was there (see REST in phone3d.js) */
+.p3d--3d .p3d__obj,
+.p3d--3d .p3d__shadow,
+.p3d--3d .p3d__glare { will-change: transform; }
+
+/* ---------- controls ---------- */
+.p3d__btn {
+  font: inherit;
+  font-size: max(15px, 1em);
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 0.45em 1.1em;
+  cursor: pointer;
+}
+.p3d__btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.p3d__btn:focus-visible { outline: 2px solid var(--p3d-focus, currentColor); outline-offset: 3px; }

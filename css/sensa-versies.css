@@ -1,0 +1,96 @@
+/* Two local versions of the SENSA page, after the client's answer (24 December 2026):
+   b.html, a selection in the flipbook, and c.html, one wall with eight sharp pages. */
+
+/* ---------- B: closed pages stay in the map, faint and flat ---------- */
+.chapters__bar { cursor: default; }
+.chapters__slot.is-open { cursor: pointer; }
+.chapters__slot.is-closed, .chapters__slot.is-closed.is-lit { opacity: .3; transform: scaleY(.36); }
+.chapters__slot.is-open.is-chapter { opacity: .75; }
+.chapters__slot.is-open.is-lit { opacity: 1; }
+.chapters__slot.is-closed:not(.is-chapter) { opacity: .7; }
+.credit--ip { margin-top: 8px; }
+
+/* ---------- C: the wall ---------- */
+.wall-section { padding-top: var(--space-l); }
+.wall-section h2 { font-size: var(--step-3); letter-spacing: -0.025em; }
+.wall-section .prose { margin-top: 16px; }
+.wall { list-style: none; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(8px, 1vw, 16px); margin: clamp(40px, 4.6vw, 72px) auto 0; width: min(100%, 1180px); }
+.wall__page { position: relative; }
+.wall__page img { display: block; width: 100%; height: auto; }
+.wall__page.is-open { z-index: 1; transform: scale(1.24); box-shadow: var(--shadow-object); }
+.wall__page.is-left { transform-origin: 100% 50%; margin-right: calc(clamp(8px, 1vw, 16px) * -.5); }     /* two pages of one spread stay together */
+.wall__page.is-right { transform-origin: 0 50%; margin-left: calc(clamp(8px, 1vw, 16px) * -.5); }
+.wall__page:is(:hover, :focus-within) { z-index: 2; }
+@media (max-width: 880px) { .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .wall__page.is-open { transition: transform 700ms cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 14ms), box-shadow 700ms linear; }
+  .wall.is-waiting .wall__page.is-open { transform: none; box-shadow: none; }
+}
+
+/* ---------- C: one sharp piece on its blurred page ---------- */
+.stuk { position: relative; }
+.stuk img { display: block; height: auto; }
+.stuk__zacht { width: 100%; box-shadow: var(--shadow-object); }
+.stuk__scherp { position: absolute; box-shadow: var(--shadow-object); }
+.stuk--antwoord, .stuk--ring { width: min(100%, 420px); }
+.stuk--antwoord .stuk__scherp { width: 104%; left: -18%; top: 27%; }
+.stuk--ring .stuk__scherp { width: 84%; left: 30%; top: 43%; }
+.stuk--eisen .stuk__scherp { width: 78%; right: -6%; top: 56%; }
+@media (max-width: 880px) {
+  .stuk--antwoord .stuk__scherp { width: 100%; left: -5%; }
+  .stuk--ring .stuk__scherp { left: 20%; }
+  .stuk--eisen .stuk__scherp { width: 100%; right: 0; }
+}
+
+/* ---------- D: bigger pieces, on a page that stays partly readable ---------- */
+.stuk--concept { width: min(100%, 460px); }
+.stuk--concept .stuk__scherp { width: 116%; left: -8%; top: 27%; }
+.stuk--kern .stuk__scherp { width: 56%; right: -5%; top: 51.5%; }
+@media (max-width: 880px) {
+  .stuk--concept .stuk__scherp { width: 108%; left: -4%; }
+  .stuk--kern .stuk__scherp { position: relative; width: 100%; right: auto; top: auto; margin-top: -5%; }
+}
+
+/* ---------- all: from the page picture to the wide picture as much room as between two chapters ---------- */
+#horloge .chapter__wide { margin-top: calc(var(--space-l) - var(--space-m)); }
+
+/* ---------- E: a close-up, in focus in one place ---------- */
+.focus { position: relative; width: 100%; box-shadow: var(--shadow-object); }
+.focus img { display: block; width: 100%; height: auto; }
+.focus .focus__zacht { position: absolute; inset: 0; height: 100%; opacity: 0; pointer-events: none; }
+.focus.is-waiting .focus__zacht { opacity: 1; }
+@media (min-width: 881px) {
+  .chapter--stack:has(.focus) .chapter__wide--left { grid-column: 1 / -1; }
+  .chapter--flip:has(.focus) .chapter__aside { grid-column: 1 / span 6; }
+  .chapter--flip:has(.focus) .chapter__text { grid-column: 8 / span 5; }
+}
+@media (prefers-reduced-motion: no-preference) { .focus__zacht { transition: opacity 900ms cubic-bezier(.3, 0, .2, 1); } }
+
+/* ---------- G: the page at its own size, one part of it grows out of the paper ----------
+   place and start (--x, --y, --s) come from _lab/sensa-versies/beelden_g.py */
+.los { position: relative; width: 100%; }
+.los--p10, .los--p19 { width: min(100%, 420px); }
+.los img { display: block; max-width: none; height: auto; }
+.los__blad { width: 100%; box-shadow: var(--shadow-object); }
+.los__deel { position: absolute; transform-origin: 0 0; }
+.los.is-waiting .los__deel { transform: translate(var(--x), var(--y)) scale(var(--s)); }
+.los--p10 .los__deel { width: 90.32%; left: -9.59%; top: 23.06%; --x: 16.94%; --y: 18.99%; --s: .4651; }
+.los--p19 .los__deel { width: 119.59%; left: -9.59%; top: 23.06%; --x: 12.98%; --y: 14.02%; --s: .7407; }
+.los--p12 .los__deel { width: 58.17%; left: 40.64%; top: 53.55%; --x: 20.21%; --y: 23.67%; --s: .7692; }
+@media (max-width: 880px) { .los--p10, .los--p19 { width: min(84%, 420px); margin-inline: auto; } }
+@media (prefers-reduced-motion: no-preference) { .los__deel { transition: transform 1000ms cubic-bezier(.22, .8, .24, 1); } }
+
+/* ---------- H: the cards of D, growing from their real size and place on the page ---------- */
+.kaart--antwoord, .kaart--concept { width: min(100%, 420px); }
+.kaart .stuk__scherp { max-width: none; transform-origin: 0 0; }
+.kaart.is-waiting .stuk__scherp { transform: translate(var(--x), var(--y)) scale(var(--s)); box-shadow: 0 0 0 rgb(0 0 0 / 0); }
+.kaart--antwoord .stuk__scherp { width: 100%; left: -18%; top: 27%; --x: 23.02%; --y: 7.50%; --s: 0.4338; }
+.kaart--concept .stuk__scherp { width: 119%; left: -9.5%; top: 25%; --x: 12.20%; --y: 9.45%; --s: 0.7559; }
+.kaart--kern .stuk__scherp { width: 56%; left: 49%; top: 51.5%; --x: 5.45%; --y: 11.45%; --s: 0.8174; }
+@media (max-width: 880px) {
+  .kaart--antwoord, .kaart--concept { width: min(84%, 420px); margin-inline: auto; }
+  .kaart--antwoord .stuk__scherp { width: 112%; left: -8%; --x: 11.63%; --y: 6.69%; --s: 0.3873; }
+  /* the spread is small here: its card grows out of the page and comes to lie under it */
+  .kaart--kern .stuk__scherp { position: relative; width: 100%; left: 0; top: auto; margin-top: -5%; --x: 52.05%; --y: -66.18%; --s: 0.4578; }
+}
+@media (prefers-reduced-motion: no-preference) { .kaart .stuk__scherp { transition: transform 1400ms cubic-bezier(.3, .1, .2, 1), box-shadow 1400ms linear; } }

@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Over mij, experiment A: "Het schot".
+   A howitzer in orange fog. The visitor's scroll brings the shot, the smoke
+   fills the screen, and out of it comes the next part. The ground of that
+   part (.race) is the colour the smoke ends in, so there is no seam.
+
+   Base state = the still: for reduced motion, no script or no WebGL.
+   js/defensie-a.js adds .shot--live to the root of this part.
+   ========================================================================== */
+
+.service { padding-bottom: clamp(24px, 3vw, 48px); }
+
+/* paper to orange, the same eased ramp as the fade that .race has below it */
+.shot__rise {
+  --fade: clamp(170px, 17vw, 320px);
+  height: var(--fade);
+  background: linear-gradient(to bottom, var(--gloed-ground), var(--haze));
+  background: linear-gradient(to bottom, var(--gloed-ground) 0,
+    color-mix(in oklch, var(--haze) 4%, var(--gloed-ground)) 14%,
+    color-mix(in oklch, var(--haze) 13%, var(--gloed-ground)) 27%,
+    color-mix(in oklch, var(--haze) 29%, var(--gloed-ground)) 39%,
+    color-mix(in oklch, var(--haze) 50%, var(--gloed-ground)) 50%,
+    color-mix(in oklch, var(--haze) 71%, var(--gloed-ground)) 61%,
+    color-mix(in oklch, var(--haze) 87%, var(--gloed-ground)) 73%,
+    color-mix(in oklch, var(--haze) 96%, var(--gloed-ground)) 86%,
+    var(--haze) 100%);
+}
+.shot__track { position: relative; margin-top: -1px; background: var(--haze); }
+.shot__stage { position: relative; overflow: hidden; background: var(--haze); color: var(--night); }
+
+.shot__still, .shot__still img { display: block; width: 100%; }
+.shot__still img { height: auto; aspect-ratio: 1905 / 1200; object-fit: cover; }
+.shot__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shot__canvas[hidden] { display: none; }
+
+.shot__words { position: absolute; inset: 0; pointer-events: none; }
+.shot__line {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  font-family: var(--f);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: .96;
+  color: var(--night);
+}
+.shot__line span { display: block; width: max-content; }
+.shot__line--then { top: 11%; font-size: clamp(2rem, 4.3vw, 5.25rem); }
+.shot__line--now { bottom: 5%; font-size: clamp(2.25rem, 5.2vw, 6.25rem); }
+
+/* live: the words stay where they are for screen readers and for selecting,
+   the canvas draws them, because the smoke rolls over them */
+.shot--live .shot__track { height: calc(100lvh + 177svh); }
+.shot--live .shot__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+.shot--live .shot__still { display: none; }
+.shot--live .shot__line { opacity: 0; }
+.shot--live .shot__line--then { top: clamp(84px, 13svh, 140px); }
+.shot--live .shot__line--now { bottom: auto; top: calc(46svh - .96em); font-size: min(9vw, 8.6rem); }
+
+@media (max-width: 700px) {
+  .shot__still img { aspect-ratio: 780 / 1800; }
+  .shot__line--then { top: 7%; font-size: min(10.4vw, 4rem); }
+  .shot__line--now { bottom: 7%; font-size: min(9.2vw, 6rem); }
+  .shot--live .shot__line--now { font-size: min(9.2vw, 6rem); }
+}
+
+/* the running part goes on in the orange that the smoke left behind */
+.race {
+  margin-top: -1px;
+  padding-top: clamp(24px, 3vw, 56px);
+  background: linear-gradient(to bottom, var(--haze) 0, var(--haze) calc(100% - var(--fade)), var(--gloed-ground) 100%);
+  background: linear-gradient(to bottom, var(--haze) 0, var(--haze) calc(100% - var(--fade)),
+    color-mix(in oklch, var(--haze) 96%, var(--gloed-ground)) calc(100% - var(--fade) * 0.86),
+    color-mix(in oklch, var(--haze) 87%, var(--gloed-ground)) calc(100% - var(--fade) * 0.73),
+    color-mix(in oklch, var(--haze) 71%, var(--gloed-ground)) calc(100% - var(--fade) * 0.61),
+    color-mix(in oklch, var(--haze) 50%, var(--gloed-ground)) calc(100% - var(--fade) * 0.5),
+    color-mix(in oklch, var(--haze) 29%, var(--gloed-ground)) calc(100% - var(--fade) * 0.39),
+    color-mix(in oklch, var(--haze) 13%, var(--gloed-ground)) calc(100% - var(--fade) * 0.27),
+    color-mix(in oklch, var(--haze) 4%, var(--gloed-ground)) calc(100% - var(--fade) * 0.14),
+    var(--gloed-ground) 100%);
+}
+
+/* Hardlopen slides in under the line, over the orange the smoke left, so there is
+   no empty screen in between. The line lets go as soon as Hardlopen is in view, so this margin
+   is also the room that stays between the two */
+.shot--live + .race { position: relative; z-index: 1; margin-top: -20svh; }
+@media (min-width: 881px) { .shot--live + .race { margin-top: -14svh; } }
+.shot:not(.shot--live) + .race { padding-top: clamp(56px, 8vw, 140px); }

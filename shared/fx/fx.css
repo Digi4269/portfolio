@@ -1,0 +1,170 @@
+/* Cinema fx: base styles. Load before the page's own CSS so the page can override.
+   Only layout and the effect layers live here: no colours, fonts or spacing of the page. */
+
+/* ---------- Lenis (same rules as shared/vendor/lenis/lenis.css) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- Scenes and the pinned stage ---------- */
+/* A scene stacks its layers in one grid cell. Same look before and after JS. */
+[data-camera], [data-stage] { display: grid; position: relative; overflow: clip; }
+[data-camera] { min-height: 100vh; }
+[data-camera] > *, [data-stage] > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+:is([data-camera], [data-stage]) > :is(img, video, picture, [data-haze], [data-grade-shift]) {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+:is([data-camera], [data-stage]) > picture > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.fx-pin { display: block; height: var(--fx-length, 200vh); aspect-ratio: auto; overflow: visible; }
+.fx-pin > [data-stage] { position: sticky; top: 0; height: 100vh; }
+.fx-pin.fx-still { height: auto; }
+.fx-pin.fx-still > [data-stage] { position: relative; }
+.fx-layer { will-change: transform; backface-visibility: hidden; }
+:is(img, video, picture, canvas).fx-layer { align-self: start; }
+
+/* first frame of a default rise (travel 0.3, scale 1.15) before the module runs, so a hero does not jump */
+@media (prefers-reduced-motion: no-preference) {
+  [data-camera="rise"]:not(.fx-pin) > :is(img, picture)[data-depth] {
+    height: 130%; align-self: start; transform-origin: 50% 0; transform: translateY(-47.55vh) scale(1.15);
+  }
+}
+
+/* ---------- Haze ---------- */
+[data-haze] { position: relative; overflow: clip; }
+[data-haze] > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fx-haze__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s ease; }
+[data-haze].fx-live > .fx-haze__gl { opacity: 1; }
+/* atmosphere (data-haze-depth): before or without WebGL, a feathered picture on the tint plus a still fog */
+.fx-haze-atmos { background: var(--fx-haze-tint); }
+.fx-haze-atmos > img {
+  /* smoothstep ramp from each edge (flat at the edge), so the last pixels are exactly the tint */
+  --f: var(--fx-haze-feather);
+  --fx-r: transparent, rgb(0 0 0 / 0.007) calc(var(--f) * 0.05), rgb(0 0 0 / 0.028) calc(var(--f) * 0.1), rgb(0 0 0 / 0.104) calc(var(--f) * 0.2),
+    rgb(0 0 0 / 0.5) calc(var(--f) * 0.5), rgb(0 0 0 / 0.844) calc(var(--f) * 0.75), #000 var(--f);
+  -webkit-mask-image: linear-gradient(var(--fx-r)), linear-gradient(to top, var(--fx-r));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(var(--fx-r)), linear-gradient(to top, var(--fx-r));
+  mask-composite: intersect;
+}
+.fx-haze-atmos::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.9s ease;
+  background: linear-gradient(color-mix(in srgb, var(--fx-haze-tint) 45%, transparent), color-mix(in srgb, var(--fx-haze-tint) 62%, transparent) var(--fx-haze-horizon), transparent calc(var(--fx-haze-horizon) + 30%));
+}
+.fx-haze-atmos.fx-live::after { opacity: 0; }
+
+/* ---------- Tritone (orange haze ramp, stand-in for graded files) ---------- */
+.fx-tritone-haze { filter: grayscale(1) sepia(1) saturate(3.4) hue-rotate(-14deg) contrast(1.12) brightness(0.92); }
+.fx-tritone-svg .fx-tritone-haze { filter: url(#fx-tritone-haze); }
+
+/* ---------- Dust ---------- */
+canvas[data-dust] { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 2; }
+:where(:has(> canvas[data-dust])) { position: relative; }
+
+/* ---------- Letterbox ---------- */
+[data-letterbox] { view-timeline: --fx-lb block; }
+.fx-lb-host:not(.fx-pin) { position: relative; }
+.fx-lb {
+  position: absolute; left: 0; right: 0; z-index: 6; pointer-events: none;
+  height: clamp(0px, calc((100vh - 100vw / var(--fx-lb-ratio, 2.39)) / 2), 17vh);
+  background: #000; transform: scaleY(0); will-change: transform;
+}
+.fx-lb--t { top: 0; transform-origin: 50% 0; }
+.fx-lb--b { bottom: 0; transform-origin: 50% 100%; }
+@supports (animation-timeline: view()) {
+  .fx-lb-open .fx-lb { animation: fx-lb-open-short linear both; animation-timeline: --fx-lb; }
+  .fx-lb-open.fx-lb-long .fx-lb { animation-name: fx-lb-open-long; }
+  .fx-lb-close .fx-lb { animation: fx-lb-close-short linear both; animation-timeline: --fx-lb; }
+  .fx-lb-close.fx-lb-long .fx-lb { animation-name: fx-lb-close-long; }
+}
+/* same keyframes as KEYS in letterbox.js */
+@keyframes fx-lb-open-long {
+  entry 0% { transform: scaleY(0); animation-timing-function: ease-in-out; }
+  entry 100% { transform: scaleY(1); animation-timing-function: ease-in-out; }
+  contain 65% { transform: scaleY(0); }
+}
+@keyframes fx-lb-open-short {
+  entry 0% { transform: scaleY(0); animation-timing-function: ease-in-out; }
+  entry 70% { transform: scaleY(1); animation-timing-function: ease-in-out; }
+  exit 50% { transform: scaleY(0); }
+}
+@keyframes fx-lb-close-long {
+  contain 35% { transform: scaleY(0); animation-timing-function: ease-in-out; }
+  contain 100% { transform: scaleY(1); }
+  exit 100% { transform: scaleY(1); }
+}
+@keyframes fx-lb-close-short {
+  entry 60% { transform: scaleY(0); animation-timing-function: ease-in-out; }
+  exit 30% { transform: scaleY(1); }
+  exit 100% { transform: scaleY(1); }
+}
+.fx-lb-still .fx-lb, .fx-lb-js .fx-lb { animation: none !important; }
+.fx-lb-still.fx-lb-close .fx-lb { transform: none; }
+@media (prefers-reduced-motion: reduce) { .fx-lb { animation: none !important; } }
+
+/* ---------- Grade shift ---------- */
+[data-grade-shift] { position: relative; overflow: clip; }  /* clip, not hidden: sticky stages keep working */
+:where([data-grade-shift]) { aspect-ratio: 2.39 / 1; }
+:is([data-grade-shift], [data-grade-shift] > [data-stage]) > :is(img, .fx-gs__gl) {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.fx-gs__gl { opacity: 0; transition: opacity 0.6s ease; }
+.fx-live .fx-gs__gl { opacity: 1; }
+.fx-gs-gl:not(.fx-live):not(.fx-gs-synth) .b { opacity: 0; }          /* show the infrared plate until GL is up */
+.fx-gs-gl.fx-gs-synth:not(.fx-live) .b { filter: grayscale(1) contrast(1.3) brightness(0.9); }
+.fx-gs-css .b {
+  --fx-gs-edge: calc(var(--fx-gs, 0) * 150% - 25%);
+  -webkit-mask-image: linear-gradient(var(--fx-gs-angle, 225deg), #000 calc(var(--fx-gs-edge) - 25%), transparent calc(var(--fx-gs-edge) + 25%));
+  mask-image: linear-gradient(var(--fx-gs-angle, 225deg), #000 calc(var(--fx-gs-edge) - 25%), transparent calc(var(--fx-gs-edge) + 25%));
+}
+.fx-gs-fade .b { opacity: var(--fx-gs, 0); }
+.fx-gs-clone { filter: grayscale(1) contrast(1.35) brightness(0.92); }
+
+/* ---------- Title reveal ---------- */
+/* [data-title-reveal] in the selectors so a page rule like .display { letter-spacing } cannot win */
+[data-title-reveal].fx-tr { opacity: 0; filter: blur(16px); letter-spacing: var(--fx-tr-from, var(--fx-tr-to)); will-change: opacity, filter; }
+[data-title-reveal].fx-tr.fx-in {
+  opacity: 1; filter: blur(0); letter-spacing: var(--fx-tr-to);
+  transition: opacity 1.9s cubic-bezier(0.3, 0.05, 0.25, 1), filter 2.6s cubic-bezier(0.45, 0, 0.2, 1), letter-spacing 3.2s cubic-bezier(0.35, 0, 0.12, 1);
+}
+/* one band of low light crosses the line: not yet lit (dim, hazy) -> band -> lit (the ink itself) */
+[data-title-reveal].fx-tr.fx-run {
+  color: transparent;
+  background: linear-gradient(100deg, var(--fx-tr-ink) 0 43%, var(--fx-tr-glow, var(--fx-tr-glow-auto)) 50%,
+    color-mix(in srgb, var(--fx-tr-ink) 55%, transparent) 57% 100%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  animation: fx-tr-sweep 3.2s 0.3s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes fx-tr-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* with <html class="fx"> set early, titles stay hidden until the module runs; shown anyway after 2.5 s */
+@media (prefers-reduced-motion: no-preference) {
+  html.fx [data-title-reveal]:not(.fx-tr) { animation: fx-tr-failsafe 0s 2.5s both; }
+}
+@keyframes fx-tr-failsafe { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Light ---------- */
+.fx-light-host:not(.fx-pin) { position: relative; }
+.fx-light {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  mix-blend-mode: screen; opacity: 0.6;
+  --x: calc(var(--fx-lx, 0.84) * 100%); --y: calc(var(--fx-ly, 0.1) * 100%);
+}
+:where(.fx-light ~ :not(.fx-lb, canvas)) { position: relative; }
+.fx-light__glow {
+  /* a wide ellipse: low sun light skims along the horizon */
+  position: absolute; left: var(--x); top: var(--y); width: 170vmax; height: 80vmax; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 226 184 / 0.5), rgb(255 192 122 / 0.24) 18%, rgb(222 134 66 / 0.1) 44%, rgb(170 86 38 / 0.035) 70%, transparent);
+  will-change: transform;
+}
+.fx-light__rays {
+  --rx: calc((0.4 + var(--fx-lx, 0.84)) / 1.8 * 100%); --ry: calc((0.4 + var(--fx-ly, 0.1)) / 1.8 * 100%);
+  position: absolute; inset: -40%; transform-origin: var(--rx) var(--ry); will-change: transform;
+  /* a few broad, uneven shafts: three slow periods that never line up */
+  background:
+    repeating-conic-gradient(from 7deg at var(--rx) var(--ry), rgb(255 228 188 / 0) 0deg, rgb(255 228 188 / 0.075) 6deg, rgb(255 228 188 / 0) 13deg 23deg),
+    repeating-conic-gradient(from 19deg at var(--rx) var(--ry), rgb(255 214 160 / 0) 0deg, rgb(255 214 160 / 0.055) 9deg, rgb(255 214 160 / 0) 19deg 37deg),
+    repeating-conic-gradient(from 2deg at var(--rx) var(--ry), rgb(255 198 136 / 0) 0deg, rgb(255 198 136 / 0.05) 4deg, rgb(255 198 136 / 0) 8deg 53deg);
+  -webkit-mask-image: radial-gradient(circle at var(--rx) var(--ry), transparent 0, #000 5%, rgb(0 0 0 / 0.45) 22%, transparent 52%);
+  mask-image: radial-gradient(circle at var(--rx) var(--ry), transparent 0, #000 5%, rgb(0 0 0 / 0.45) 22%, transparent 52%);
+}

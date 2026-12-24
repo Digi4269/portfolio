@@ -1,0 +1,148 @@
+/* ==========================================================================
+   SENSA case page (werk/sensa/), loaded after site.css.
+
+   The chapters light up. The magazine gives each chapter its own colour
+   (research blue, design sand, prototype teal, future coral), so a reader
+   always knows which phase a page belongs to. Under the flipbook a map of
+   all 36 pages shows that system. The chapter you are reading lights up in
+   its colour, on the map and as light thrown back from the open magazine
+   onto the paper around it. Ads and the pages around the chapters stay
+   neutral, so only the four chapters carry colour. js/sensa.js drives it.
+   ========================================================================== */
+
+/* a colour that can fade from one chapter to the next */
+@property --chap {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(224 106 38 / 0);
+}
+
+/* ---------- the light from the open magazine ---------- */
+.flipbook-wrap { position: relative; isolation: isolate; }
+.flipbook-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 50%;
+  top: 40%;
+  width: min(150%, 1900px);
+  height: 122%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--chap) 70%, transparent) 0%,
+    color-mix(in srgb, var(--chap) 46%, transparent) 50%,
+    color-mix(in srgb, var(--chap) 18%, transparent) 76%,
+    transparent 100%);
+  opacity: 0;
+}
+.flipbook-wrap[data-lit]::before { opacity: 1; }
+
+/* ---------- the page map ---------- */
+.chapters {
+  width: min(100%, 1180px, calc(82vh * 1.4129));
+  margin: clamp(28px, 3.4vw, 44px) auto 0;
+  container-type: inline-size;
+}
+.chapters__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(36, minmax(0, 1fr));
+  column-gap: 3px;
+  height: 14px;
+  padding-bottom: 10px;
+  box-sizing: content-box;
+  cursor: pointer;
+}
+.chapters__slot {
+  border-radius: 1px;
+  background: var(--rule);
+  transform-origin: 50% 100%;
+}
+.chapters__slot.is-ad { background: #b9a596; }
+.chapters__slot.is-chapter { background: var(--c); opacity: .42; }
+.chapters__slot.is-lit { opacity: 1; }
+.chapters__slot.is-here { opacity: 1; transform: scaleY(1.45); }
+/* under the pages that are open */
+.chapters__here {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.chapters__list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(36, minmax(0, 1fr));
+  column-gap: 3px;
+  margin-top: 8px;
+}
+.chapters__list li { grid-column: var(--col); min-width: 0; }
+.chapters__btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0 8px;
+  font: inherit;
+  font-size: var(--step-0);
+  line-height: 1.25;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.chapters__name {
+  font-weight: 640;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.28em;
+}
+.chapters__btn:hover .chapters__name { text-decoration-color: currentColor; }
+.chapters__btn[aria-current] .chapters__name { font-weight: 760; text-decoration-color: var(--c); }
+.chapters__pages {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--step--1);
+  color: var(--fg-2, var(--ink-2));
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+/* narrow: the names do not fit under their part of the map, so they sit in two
+   columns, each with its colour on top */
+@container (max-width: 760px) {
+  .chapters__bar, .chapters__list { column-gap: 2px; }
+  .chapters__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin-top: 18px; }
+  .chapters__list li { grid-column: auto; border-top: 4px solid var(--c); }
+  .chapters__btn { padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flipbook-wrap {
+    transition: --chap var(--dur-4) var(--ease-expressive);
+  }
+  .flipbook-wrap::before { transition: opacity var(--dur-4) var(--ease-expressive); }
+  .chapters__slot {
+    transition:
+      opacity var(--dur-3) var(--ease-productive),
+      transform var(--dur-3) var(--ease-expressive);
+  }
+  .chapters__here {
+    transition:
+      transform var(--dur-3) var(--ease-expressive),
+      width var(--dur-3) var(--ease-expressive);
+  }
+  .chapters__name { transition: text-decoration-color var(--dur-2) var(--ease-productive); }
+}
+
+@media (forced-colors: active) {
+  .chapters__slot, .chapters__here { forced-color-adjust: none; }
+  .chapters__btn[aria-current] .chapters__name { text-decoration-color: CanvasText; }
+}

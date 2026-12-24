@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwipeLibrary, een app om foto's op te ruimen | Pieter Preseun</title>
+<meta name="description" content="Hoe ik SwipeLibrary ontwierp en uitbracht: foto's opruimen met één vinger, met drie vangnetten zodat je niets kwijtraakt wat je wilde houden.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../shared/devices.css?v=7e36e30f">
+<link rel="stylesheet" href="../../shared/components/swipe-demo.css?v=7e36e30f">
+<link rel="stylesheet" href="../../shared/components/transitions.css?v=7e36e30f">
+<link rel="stylesheet" href="../../shared/components/reveal.css?v=7e36e30f">
+<link rel="stylesheet" href="../../shared/components/lightbox.css?v=7e36e30f">
+<link rel="stylesheet" href="../../css/site.css?v=7e36e30f">
+<link rel="stylesheet" href="../../css/ending.css?v=7e36e30f">
+<link rel="stylesheet" href="../../css/swipelibrary.css?v=7e36e30f">
+<link rel="stylesheet" href="../../shared/components/object3d/phone3d.css?v=7e36e30f">
+<link rel="stylesheet" href="../../css/motion.css?v=7e36e30f" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../../css/menu.css?v=7e36e30f">
+<script type="module" src="../../shared/components/swipe-demo.js?v=7e36e30f"></script>
+<script type="module" src="../../shared/components/reveal.js?v=7e36e30f"></script>
+<script type="module" src="../../shared/components/object3d/phone3d.js?v=7e36e30f"></script>
+<script type="module" src="../../shared/components/lightbox.js?v=7e36e30f"></script>
+<script type="module" src="../../js/swipelibrary.js?v=7e36e30f"></script>
+<script type="module" src="../../js/site.js?v=7e36e30f" blocking="render"></script>
+<script type="module" src="../../js/ending.js?v=7e36e30f"></script>
+</head>
+<body class="page-case s-paper p-swipelibrary">
+<a class="skip" href="#main">Naar de inhoud</a>
+
+<header class="site-header s-paper">
+  <div class="wrap">
+    <a class="wordmark" href="../../">Pieter<span class="wordmark__last"> Preseun</span></a>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <ul>
+        <li><a class="nav__work" href="../../#projecten" aria-current="true">Projecten</a></li>
+        <li><a href="../../over/">Over mij</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="case-top" aria-labelledby="case-title">
+    <div class="wrap grid">
+      <div class="case-top__text">
+        <a class="back" href="../../#projecten">Terug naar projecten</a>
+        <div class="case-title">
+          <img src="../../assets/web/app-icon-appstore-1024-800.webp" width="800" height="800" alt="">
+          <h1 id="case-title">SwipeLibrary</h1>
+        </div>
+        <p class="lead">Duizenden foto's opruimen met één vinger, zonder iets kwijt te raken wat je wilde houden.</p>
+        <a class="action" href="https://apps.apple.com/nl/app/swipelibrary/id6761178780" rel="noopener" target="_blank">Bekijk in de App Store</a>
+      </div>
+
+      <div class="case-top__hero">
+        <div class="iphone case-hero-phone" style="view-transition-name: vt-swipelibrary">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <img style="background:url(data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABwBACdASoQACMAPulgp02pJaOiNVgIASAdCWIAuwBDMuo8WjKSY8Zl+DJasAD+7e4aqnEpXULoizRnyaiAxREKsopO6NuF5h9iWWEbnP2xd/hQQU+PGX/xQOMDPe25Qv8U/mCyQEhym0FxMjPyb7Wiowws4paDtcW2I8R7rhxwc9iR0NrGQd+zFJzAAA==) 50% 0/cover" src="../../assets/web/appstore-01-swipe-keep-stamp-light-nl-1600.webp" srcset="../../assets/web/appstore-01-swipe-keep-stamp-light-nl-800.webp 368w, ../../assets/web/appstore-01-swipe-keep-stamp-light-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 320px" width="736" height="1600" alt="SwipeLibrary: een foto van een zonsondergang wordt naar rechts geveegd en krijgt de stempel BEWAREN." fetchpriority="high">
+          </div></div></div>
+        </div>
+      </div>
+
+      <dl class="meta">
+        <dt>Rol</dt><dd>De app heb ik zelf ontworpen, gebouwd en uitgebracht. Bij het programmeren hielp Claude Code.</dd>
+        <dt>Periode</dt><dd>Maart tot mei 2026</dd>
+        <dt>Team</dt><dd>Alleen</dd>
+        <dt>Gereedschap</dt><dd>React Native, Expo, Swift, Claude Code</dd>
+        <dt>Status</dt><dd>In de App Store sinds 7&nbsp;mei 2026</dd><dd>Eigen project</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="summary summary--side" aria-label="Samenvatting">
+    <div class="wrap grid">
+      <blockquote class="summary__quote quote">
+        <p>“Ik heb SwipeLibrary gebouwd omdat ik het zat was dat apps voor foto-opruiming vol zitten met advertenties, betaalmuren op elk scherm en stiekeme abonnementen.”</p>
+      </blockquote>
+      <ul class="facts">
+        <li>Getest op bibliotheken tot 80.000&nbsp;foto's</li>
+        <li>In 14&nbsp;talen</li>
+        <li>Gebouwd en uitgebracht vanaf een Windows-pc, zonder Mac</li>
+      </ul>
+      <nav class="jump" aria-label="Inhoud">
+        <ul>
+          <li><a href="#een-foto">Eén foto tegelijk</a></li>
+          <li><a href="#vangnetten">Drie vangnetten</a></li>
+          <li><a href="#dubbele-fotos">Dubbele foto's</a></li>
+          <li><a href="#betalen">Eerlijk betalen</a></li>
+          <li><a href="#resultaat">Resultaat</a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <section class="demo-stage" aria-labelledby="demo-title">
+    <div class="wrap grid">
+      <div class="demo-stage__text">
+        <h2 id="demo-title">Probeer het zelf</h2>
+        <div class="prose"><p>Dit zijn foto's van mijn eigen telefoon. Sleep naar rechts om te bewaren en naar links om weg te gooien. Hier wordt natuurlijk niets echt verwijderd.</p></div>
+      </div>
+      <div class="demo-stage__phone">
+        <div class="demo-stage__object" data-phone3d data-mode="tilt">
+          <div class="iphone">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <div class="swipe-demo" data-swipe-demo data-lang="nl"
+                 data-images="../../img/swipe/c1-alpen.webp,../../img/swipe/c2-vulkaan.webp,../../img/swipe/c3-kasteel.webp,../../img/swipe/c4-hoodie-blauw.webp,../../img/swipe/07-helikopter.webp,../../img/swipe/c6-sneeuw.webp,../../img/swipe/c7-avond.webp,../../img/swipe/c8-kms.webp"
+                 data-alts="Pieter staat op een grasrug met besneeuwde bergen erachter.|Pieter met een legerhoed in de mist op een vulkaan.|Pieter voor een kasteel met torens en een gracht, in de zon.|Pieter in een lichtblauwe hoodie voor een witte muur.|Pieter lacht, met een koptelefoon op, in een helikopter.|Pieter met helm, skibril en bivakmuts in de sneeuw.|Pieter 's avonds in een grijze hoodie, met twee vingers omhoog.|Pieter in uniform voor het gebouw van de KMS in Ermelo.">
+              <img style="background:url(data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoQABcAPu1iqU2ppaOiMAgBMB2JQBOmUABpppGxdPwl5gAA/lcEyyXSxk6py4vQp8WuXQJWn01ZvrHeb1Z5WRLYrI9lTktwH2fOXgobr6AAAA==) 50% 0/cover" class="swipe-demo__fallback" src="../../img/swipe/c1-alpen.webp" width="720" height="1028" alt="Pieter staat op een grasrug met besneeuwde bergen erachter." loading="lazy">
+            </div>
+          </div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="een-foto" aria-labelledby="h-een-foto">
+    <div class="wrap grid">
+      <div class="chapter__text">
+        <h2 id="h-een-foto">Eén foto tegelijk</h2>
+        <div class="prose">
+          <p>De Foto's-app van Apple laat je eerst selecteren en dan verwijderen. Bij een paar foto's gaat dat prima, maar bij twintigduizend haak je af. Opruimen moest voelen als doorbladeren, met één beslissing per foto.</p>
+          <p>Een foto volgt je vinger en kantelt mee, tot vijftien graden. Tijdens het slepen verschijnt BEWAREN of WEG op de foto, steeds duidelijker naarmate je verder gaat. Zo zie je wat er gebeurt voordat je loslaat. Pas na 30&nbsp;procent van de schermbreedte telt de veeg. Laat je eerder los, dan veert de foto terug.</p>
+          <p>Swipen is niet voor iedereen fijn. Daarom staan dezelfde acties ook als knoppen onder de foto.</p>
+        </div>
+      </div>
+      <div class="chapter__aside">
+        <div class="iphone">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <img style="background:url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoQACMAPu1cqE2ppKOiNVgIATAdiWMAtOhDNKKKOKFmSjsZKTj+wAD+7e4aqnEpXgLa9MPbJyDn/4PVRe70mUTrtDXHfV4yoVf7fBn0tfMD9zcsFzU/yWjzoc1YV4Y0aaTer3GNJxCZ2ls2idcOG7IcQNyxUSEXzU+rDSUtSiznAAAA) 50% 0/cover" src="../../assets/web/appstore-02-swipe-card-light-nl-1600.webp" srcset="../../assets/web/appstore-02-swipe-card-light-nl-800.webp 368w, ../../assets/web/appstore-02-swipe-card-light-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 280px" width="736" height="1600" alt="Een foto als kaart in SwipeLibrary, met de knoppen Weg, Ongedaan en Bewaren eronder." loading="lazy" decoding="sync">
+          </div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap sorter" data-sorter>
+      <figure class="sorter__stage">
+        <div class="sorter__area sorter__area--trash">
+          <p class="sorter__head"><span class="sorter__label">Prullenbak</span> <span class="sorter__num"><span class="visually-hidden">12</span><span aria-hidden="true" data-sorter-num="trash">12</span></span></p>
+          <ul class="sorter__grid sorter__grid--trash" aria-hidden="true">
+            <li><span class="sorter__tile" data-k="2" style="--x:2;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="3" style="--x:3;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="7" style="--x:7;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="9" style="--x:1;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="15" style="--x:7;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="19" style="--x:3;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="22" style="--x:6;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="30" style="--x:6;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="34" style="--x:2;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="42" style="--x:2;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="44" style="--x:4;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="46" style="--x:6;--y:5"></span></li>
+          </ul>
+        </div>
+        <div class="sorter__area sorter__area--lib">
+          <p class="sorter__head"><span class="sorter__label">Resterend</span> <span class="sorter__num"><span class="visually-hidden">0</span><span aria-hidden="true" data-sorter-num="lib">0</span></span></p>
+          <ul class="sorter__grid sorter__grid--lib" aria-hidden="true">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+          </ul>
+        </div>
+        <div class="sorter__area sorter__area--keep">
+          <p class="sorter__head"><span class="sorter__label">Bewaard</span> <span class="sorter__num"><span class="visually-hidden">36</span><span aria-hidden="true" data-sorter-num="keep">36</span></span></p>
+          <ul class="sorter__grid sorter__grid--keep" aria-hidden="true">
+            <li><span class="sorter__tile" data-k="0" style="--x:0;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="1" style="--x:1;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="4" style="--x:4;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="5" style="--x:5;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="6" style="--x:6;--y:0"></span></li>
+            <li><span class="sorter__tile" data-k="8" style="--x:0;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="10" style="--x:2;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="11" style="--x:3;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="12" style="--x:4;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="13" style="--x:5;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="14" style="--x:6;--y:1"></span></li>
+            <li><span class="sorter__tile" data-k="16" style="--x:0;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="17" style="--x:1;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="18" style="--x:2;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="20" style="--x:4;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="21" style="--x:5;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="23" style="--x:7;--y:2"></span></li>
+            <li><span class="sorter__tile" data-k="24" style="--x:0;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="25" style="--x:1;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="26" style="--x:2;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="27" style="--x:3;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="28" style="--x:4;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="29" style="--x:5;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="31" style="--x:7;--y:3"></span></li>
+            <li><span class="sorter__tile" data-k="32" style="--x:0;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="33" style="--x:1;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="35" style="--x:3;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="36" style="--x:4;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="37" style="--x:5;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="38" style="--x:6;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="39" style="--x:7;--y:4"></span></li>
+            <li><span class="sorter__tile" data-k="40" style="--x:0;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="41" style="--x:1;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="43" style="--x:3;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="45" style="--x:5;--y:5"></span></li>
+            <li><span class="sorter__tile" data-k="47" style="--x:7;--y:5"></span></li>
+          </ul>
+        </div>
+        <figcaption class="sorter__caption">Zo ruim je 48&nbsp;foto's op, één voor één. Met een veeg naar rechts bewaar je een foto en met een veeg naar links gaat hij naar de Prullenbak. Definitief verwijderd is hij dan nog niet.</figcaption>
+      </figure>
+      <div class="sorter__runway" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="chapter chapter--flip" id="vangnetten" aria-labelledby="h-vangnetten">
+    <div class="wrap grid">
+      <div class="chapter__text">
+        <h2 id="h-vangnetten">Drie vangnetten</h2>
+        <div class="prose">
+          <p>Een foto is zo weggegooid, maar terughalen lukt soms niet meer. Daarom controleer je in SwipeLibrary drie keer voordat een foto echt weg is.</p>
+          <p>Elke veeg kun je ongedaan maken, tot 50&nbsp;stappen terug. Weggegooide foto's gaan eerst naar de Prullenbak in de app, waar je alles nog een keer bij elkaar ziet voordat je bevestigt. Daarna vraagt iOS zelf om toestemming. De foto staat dan nog 30&nbsp;dagen in Onlangs verwijderd.</p>
+          <p>Een teruggedraaide veeg telt ook niet mee voor je dagelijkse limiet. Swipen blijft snel. Alleen het echte verwijderen is bewust een stap langzamer.</p>
+        </div>
+      </div>
+      <div class="chapter__aside">
+        <div class="iphone">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <img style="background:url(data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAADQBACdASoQACMAPt1apE2opSOiNUgBEBuJQBafoAc/+BHUGEieaOr78l7+dHvfAAD+6zKnPhVd88YBI0FpYFzRGpKRDEQPPKE5y6+Q5ma8HaT2+VeXfoYt2DeknRUnYxakPIW5HzmXT4tkr1Ghov3NZPYN+VPfxXguGWgcWVtsulBBvVLnplmigw9fobNXly/gz7rbvUbcrsrFMNonoAAA) 50% 0/cover" src="../../assets/web/appstore-03-trash-pile-light-nl-1600.webp" srcset="../../assets/web/appstore-03-trash-pile-light-nl-800.webp 368w, ../../assets/web/appstore-03-trash-pile-light-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 280px" width="736" height="1600" alt="De Prullenbak in SwipeLibrary met vijf foto's en de rode knop Alles verwijderen." loading="lazy" decoding="sync">
+          </div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="dubbele-fotos" aria-labelledby="h-dubbele">
+    <div class="wrap grid">
+      <div class="chapter__text">
+        <h2 id="h-dubbele">Dubbele foto's</h2>
+        <div class="prose">
+          <p>Van één moment maak je al snel vijf foto's. SwipeLibrary zoekt ze op door te vergelijken hoe foto's eruitzien, los van de bestandsnaam. Per groep krijgt de foto met de hoogste kwaliteitsscore het label Beste.</p>
+          <p>De app doet een voorstel, maar jij beslist welke foto je houdt.</p>
+          <p>Op een bibliotheek van 80.000&nbsp;foto's duurt zoeken even. Daarom laat de app de eerste groepen al zien terwijl hij verder zoekt.</p>
+        </div>
+      </div>
+      <div class="chapter__aside">
+        <div class="iphone">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <img style="background:url(data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAABQBACdASoQACMAPt1cpE2opSOiNUgBEBuJQBjehRdz0nalNMIiNnDyvnZwAP7rMquPFTYIbNyTIuWGEBtgh8Fb08nxqfWQvLUQl8IufSfEUIunYQafH6tNucX7C1/rh5jNDHuge6kMU+RuB+5F5go3IkVumtXPkRSK6RU/HAECw/1L0QkOHC4W6YyDPhOEZclcaaDfLHA2xb6EArsce9YYl3AAAA==) 50% 0/cover" src="../../assets/web/appstore-04-duplicates-best-light-nl-1600.webp" srcset="../../assets/web/appstore-04-duplicates-best-light-nl-800.webp 368w, ../../assets/web/appstore-04-duplicates-best-light-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 280px" width="736" height="1600" alt="Het scherm Duplicaten: groepen van bijna dezelfde foto's, met een knop om de dubbele weg te gooien." loading="lazy" decoding="sync">
+          </div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter chapter--flip" id="betalen" aria-labelledby="h-betalen">
+    <div class="wrap grid">
+      <div class="chapter__text">
+        <h2 id="h-betalen">Eerlijk betalen</h2>
+        <div class="prose">
+          <p>Je kunt elke dag 200&nbsp;foto's gratis opruimen. Voor meer betaal je eenmalig of per week. Er zitten geen advertenties in de app.</p>
+        </div>
+      </div>
+      <div class="chapter__aside">
+        <div class="iphone">
+          <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+          <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+            <img style="background:url(data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQBACdASoQACMAPu1qrVCppaQiqqgBMB2JQBmwi1/PVFq/dritPncfcdsAAP74NuBwJqia8fffzOKr8aeef6OE5vPTK1EAkfAQE4tF46KXNFsxrcxb83Gda5dJM/uk78AYj7yFBQSx6UO89YyiQ5tWwpLBgsQA) 50% 0/cover" src="../../assets/web/appstore-05-stats-light-nl-1600.webp" srcset="../../assets/web/appstore-05-stats-light-nl-800.webp 368w, ../../assets/web/appstore-05-stats-light-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 280px" width="736" height="1600" alt="Het scherm Statistieken met bekeken, weggegooide en bewaarde foto's en de teller van de dagelijkse swipes." loading="lazy" decoding="sync">
+          </div></div></div>
+        </div>
+      </div>
+      <figure class="chapter__full sl-builds-figure">
+        <div class="sl-builds-scroll" tabindex="0" role="region" aria-label="Eerdere builds">
+          <ul class="sl-builds" data-lightbox data-lightbox-frame="iphone" data-lightbox-label="Eerdere builds van SwipeLibrary">
+            <li><img src="../../assets/web/build-v1-0-mar-paywall-settings-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-0-mar-paywall-settings-dark-en-1600.webp" width="370" height="800" alt="Build uit maart: de instellingen met de betaalmuur." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-0-mar-stats-daily-limit-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-0-mar-stats-daily-limit-dark-en-1600.webp" width="370" height="800" alt="Build uit maart: de statistieken met de dagelijkse limiet." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-2-apr-swipe-keep-stamp-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-2-apr-swipe-keep-stamp-dark-en-1600.webp" width="370" height="800" alt="Build uit april: een foto die naar rechts gaat en bewaard wordt." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-2-apr-swipe-trash-stamp-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-2-apr-swipe-trash-stamp-dark-en-1600.webp" width="370" height="800" alt="Build uit april: een foto die naar links gaat en weg moet." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-2-apr-trash-pile-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-2-apr-trash-pile-dark-en-1600.webp" width="370" height="800" alt="Build uit april: de Prullenbak." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-2-apr-duplicates-best-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-2-apr-duplicates-best-dark-en-1600.webp" width="370" height="800" alt="Build uit april: een groep dubbele foto's met de beste erin aangewezen." loading="lazy" decoding="async"></li>
+            <li><img src="../../assets/web/build-v1-2-apr-stats-dark-en-800.webp" data-lightbox-src="../../assets/web/build-v1-2-apr-stats-dark-en-1600.webp" width="370" height="800" alt="Build uit april: de statistieken." loading="lazy" decoding="async"></li>
+          </ul>
+        </div>
+        <figcaption class="caption">Eerdere builds uit maart en april 2026, toen de app nog alleen in het Engels was.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+
+  <section class="chapter" id="resultaat" aria-labelledby="h-resultaat">
+    <div class="wrap grid">
+      <div class="chapter__text">
+        <h2 id="h-resultaat">Resultaat</h2>
+        <div class="prose">
+          <p>SwipeLibrary staat sinds 7&nbsp;mei 2026 in de App Store. Tussen maart en mei maakte ik 26&nbsp;builds. De app is er in 14&nbsp;talen, met een kleurenblindmodus en een licht en donker thema.</p>
+        </div>
+      </div>
+      <div class="chapter__wide">
+        <div class="phone-row" tabindex="0" role="region" aria-label="Schermen van de app in het donkere thema">
+          <div class="iphone" data-reveal style="--i:0">
+            <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+            <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+              <img style="background:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoQACMAPt1Yo02opSMiNUgBEBuJZADE2CiAeteugjI+z6PZcEQAAP7vZGRt38nFlGHvlvfK737StG672+k6nYP2PxJrFrD99LyqFS5idVjJrX0819ndZ1AMx6x7j20RKbW8b4yvW/UfUEV5NVTq783jdaPPOkvgAAA=) 50% 0/cover" src="../../assets/web/appstore-06-swipe-keep-stamp-dark-nl-1600.webp" srcset="../../assets/web/appstore-06-swipe-keep-stamp-dark-nl-800.webp 368w, ../../assets/web/appstore-06-swipe-keep-stamp-dark-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 260px" width="736" height="1600" alt="Het swipescherm in het donkere thema, met de stempel BEWAREN." loading="lazy" decoding="sync">
+            </div></div></div>
+          </div>
+          <div class="iphone" data-reveal style="--i:1">
+            <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+            <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+              <img style="background:url(data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoQACMAPt1cpE2opSOiNUgBEBuJQAXf+BBRDwKabT7vHKD7gAD+7NuTsK/tH0LH6ppc4mJ+icGz/2z1WQeosGFjtkhS5G+IEhqRazzUS/+oE+99EI/8n3ROxjiVq8o7gL9W+JNb2gMeayd5QCtHUTvHoTvIf1/PTN/Bs1fy5fwb/R6AOrTqLdAM1dswAA==) 50% 0/cover" src="../../assets/web/appstore-08-trash-pile-dark-nl-1600.webp" srcset="../../assets/web/appstore-08-trash-pile-dark-nl-800.webp 368w, ../../assets/web/appstore-08-trash-pile-dark-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 260px" width="736" height="1600" alt="De Prullenbak in het donkere thema." loading="lazy" decoding="sync">
+            </div></div></div>
+          </div>
+          <div class="iphone" data-reveal style="--i:2">
+            <span class="iphone__btn iphone__btn--action"></span><span class="iphone__btn iphone__btn--vol-up"></span><span class="iphone__btn iphone__btn--vol-dn"></span><span class="iphone__btn iphone__btn--power"></span><span class="iphone__btn iphone__btn--camera"></span>
+            <div class="iphone__body"><div class="iphone__bezel"><div class="iphone__screen">
+              <img style="background:url(data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACwAwCdASoQACMAPulcqE2pJSQiNVgIASAdCU0WwASiOXl+DIchoAD+7+Xe2XyxUw35gzUDX6gaGJAQSSenblMqRuI5adlcoyOewWBvX1Ajlc4q292Q4rQTgPXGv3jo3KT6xMEAu245RKDjwnZ9yg9AAAA=) 50% 0/cover" src="../../assets/web/appstore-09-stats-dark-nl-1600.webp" srcset="../../assets/web/appstore-09-stats-dark-nl-800.webp 368w, ../../assets/web/appstore-09-stats-dark-nl-1600.webp 736w" sizes="(max-width: 880px) 70vw, 260px" width="736" height="1600" alt="Het scherm Statistieken in het donkere thema." loading="lazy" decoding="sync">
+            </div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <nav class="next next-band band band--dusk p-valheim" aria-label="Volgend project">
+    <div class="wrap">
+      <a href="../valheim/">
+        <span>
+          <span class="next__label">Volgend project</span>
+          <span class="next__title">Mods voor Valheim</span>
+        </span>
+        <span class="next__thumb next__thumb--laptop">
+          <img class="laptop" data-vt="vt-valheim" src="../../img/menu/valheim.webp" width="1015" height="800" alt="" loading="lazy" decoding="async">
+        </span>
+      </a>
+    </div>
+  </nav>
+
+</main>
+
+<footer class="ending" id="contact" aria-labelledby="contact-title" data-ending>
+  <div class="wrap ending__stage">
+    <div class="ending__head">
+      <h2 class="ending__title" id="contact-title">Mijn kaartje</h2>
+      <p class="ending__say" id="ending-say" aria-live="polite" hidden></p>
+    </div>
+    <div class="ending__pile">
+      <button class="ending__btn ending__btn--weg" type="button" data-ending-do="weg" hidden>
+        <span class="ending__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>Weg
+      </button>
+      <button class="ending__btn ending__btn--terug" type="button" data-ending-do="terug" hidden>
+        <span class="ending__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5L4.5 10 9 14.5M5 10h9a5 5 0 0 1 0 10h-3"/></svg></span>Leg terug
+      </button>
+      <div class="ending__cards">
+        <div class="ending__card" data-ending-card aria-hidden="true"><div class="ending__face"><img src="../../img/ending/5-alpen.webp" width="720" height="1028" alt="Pieter heel klein in de verte op een groene bergrug, met besneeuwde bergen achter zich." loading="lazy" decoding="async" draggable="false"></div></div>
+        <div class="ending__card" data-ending-card aria-hidden="true"><div class="ending__face"><img src="../../img/ending/4-sneeuw.webp" width="720" height="1028" alt="Pieter in de sneeuw, zijn hele gezicht verstopt achter een helm, een skibril en een sjaal." loading="lazy" decoding="async" draggable="false"></div></div>
+        <div class="ending__card" data-ending-card aria-hidden="true"><div class="ending__face"><img src="../../img/ending/3-hardlopen.webp" width="720" height="1028" alt="Pieter loopt hard door de polder, met een zonnebril en een hardloopvest." loading="lazy" decoding="async" draggable="false"></div></div>
+        <div class="ending__card" data-ending-card aria-hidden="true"><div class="ending__face"><img src="../../img/ending/2-jas.webp" width="720" height="1028" alt="Pieter lacht en maakt met zijn duim en pink het gebaar voor bellen." loading="lazy" decoding="async" draggable="false"></div></div>
+        <div class="ending__card" data-ending-card><div class="ending__face"><img src="../../img/ending/1-kasteel.webp" width="720" height="1028" alt="Pieter lacht in de zon voor een kasteel met een gracht." loading="lazy" decoding="async" draggable="false"></div></div>
+      </div>
+      <button class="ending__btn ending__btn--bewaren" type="button" data-ending-do="bewaren" hidden>
+        <span class="ending__disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19.2 7.6"/></svg></span>Bewaren
+      </button>
+    </div>
+    <div class="ending__slot">
+      <p class="ending__name">Pieter Preseun, Den Haag</p>
+      <span class="ending__stamp" aria-hidden="true">Bewaard</span>
+      <p class="ending__line">Mail me als je een stagiair zoekt of iets wilt vragen over mijn projecten. Op <a href="https://www.linkedin.com/in/pieter-preseun-429aa4327/" rel="me noopener" target="_blank">LinkedIn</a> kan het ook.</p>
+      <ul class="ending__links">
+        <li>
+          <a href="mailto:preseunp@gmail.com" data-ending-mail><span class="ending__address">preseunp@gmail.com</span><span class="ending__done" aria-hidden="true">Adres gekopieerd</span></a>
+          <span class="ending__tip" aria-hidden="true" hidden>Het adres is geselecteerd, dus je kunt het nu kopiëren.</span>
+          <span class="visually-hidden" role="status"></span>
+        </li>
+        <li><a href="https://www.linkedin.com/in/pieter-preseun-429aa4327/" rel="me noopener" target="_blank">LinkedIn</a></li>
+      </ul>
+      <a class="ending__vcf" href="../../img/ending/pieter-preseun.vcf" download="Pieter Preseun.vcf">Zet in je contacten</a>
+    </div>
+    <nav class="ending__nav" aria-label="Pagina's">
+      <ul>
+        <li><a href="../../#projecten">Projecten</a></li>
+        <li><a href="../../over/">Over mij</a></li>
+        <li><a href="#top">Naar boven</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,265 @@
+/* ==========================================================================
+   flipbook.css — pairs with flipbook.js. Style-neutral: inherits font and
+   colour; theme it with the --fb-* custom properties below.
+   ========================================================================== */
+
+.flipbook {
+  /* public knobs (set them on [data-flipbook] or any ancestor) */
+  --fb-page-bg: #fff;                                  /* paper behind a loading page */
+  --fb-max-height: 82vh;                               /* the book never gets taller than this */
+  --fb-radius: 2px;                                    /* outer page corners */
+  --fb-gap: 20px;                                      /* space between book and controls */
+  --fb-shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 10px 24px -6px rgba(0, 0, 0, .22), 0 28px 60px -18px rgba(0, 0, 0, .30);
+  --fb-gutter: .18;                                    /* strength of the spine shading, 0–.4 */
+  --fb-control-bg: transparent;
+  --fb-control-fg: currentColor;
+  --fb-control-border: color-mix(in srgb, currentColor 24%, transparent);
+  --fb-control-hover: color-mix(in srgb, currentColor 8%, transparent);
+  --fb-focus: currentColor;
+  --fb-duration: var(--dur-4, 560ms);                  /* one full page turn */
+
+  display: block;
+  position: relative;
+  outline: none;
+}
+
+.flipbook__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  touch-action: pan-y;                                 /* vertical scrolling stays native */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flipbook__book {
+  position: relative;
+  aspect-ratio: var(--fb-aspect, 1.414);
+  width: min(100%, calc(var(--fb-max-height) * var(--fb-aspect, 1.414)));
+  border-radius: var(--fb-radius);
+}
+/* focus ring hugs the visible pages (the cover alone, or the whole spread) */
+.flipbook__ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: calc(var(--fb-radius) + 6px);
+  pointer-events: none;
+  display: none;
+}
+.flipbook:focus-visible .flipbook__ring { display: block; outline: 2px solid var(--fb-focus); }
+.flipbook.is-turning .flipbook__ring { display: none; }
+.flipbook[data-mode="spread"] [data-has="r"] > .flipbook__ring { left: calc(50% - 8px); }
+.flipbook[data-mode="spread"] [data-has="l"] > .flipbook__ring { right: calc(50% - 8px); }
+
+/* one layer = one spread (the fade layer sits on top for reduced motion) */
+.flipbook__spread {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.flipbook__spread--fade { visibility: hidden; opacity: 0; pointer-events: none; }
+.flipbook__spread--fade.is-on { visibility: visible; }
+
+/* ---------- pages ---------- */
+.flipbook__page,
+.flipbook__bed {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.flipbook__page--l, .flipbook__bed--l { left: 0; border-radius: var(--fb-radius) 0 0 var(--fb-radius); }
+.flipbook__page--r, .flipbook__bed--r { left: 50%; border-radius: 0 var(--fb-radius) var(--fb-radius) 0; }
+
+.flipbook__bed { box-shadow: var(--fb-shadow); }      /* drop shadow lives below both pages */
+
+.flipbook__page,
+.flipbook__face {
+  overflow: hidden;
+  background: var(--fb-page-bg);
+}
+.flipbook__page.is-empty { visibility: hidden; }
+.flipbook.can-next .flipbook__page--r,
+.flipbook.can-prev .flipbook__page--l { cursor: pointer; }
+.flipbook[data-mode="single"].can-prev .flipbook__page--r { cursor: pointer; }
+.flipbook.is-dragging .flipbook__stage,
+.flipbook.is-dragging .flipbook__page { cursor: grabbing; }
+
+.flipbook__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.flipbook__img[data-half="left"]  { object-position: 0% 50%; }
+.flipbook__img[data-half="right"] { object-position: 100% 50%; }
+
+/* fold shading at the spine: left pages darken to their right edge, right pages to their left */
+.flipbook__page::after,
+.flipbook__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: calc(var(--fb-gutter) / .18);
+}
+.flipbook__page--l::after,
+.flipbook__face--back::after {
+  background:
+    linear-gradient(to left, rgba(0,0,0,.20), rgba(0,0,0,.07) 2.5%, rgba(0,0,0,.02) 6%, rgba(0,0,0,0) 11%),
+    linear-gradient(to right, rgba(0,0,0,.05), rgba(0,0,0,0) 1.2%);
+}
+.flipbook__page--r::after,
+.flipbook__face--front::after {
+  background:
+    linear-gradient(to right, rgba(0,0,0,.20), rgba(0,0,0,.07) 2.5%, rgba(0,0,0,.02) 6%, rgba(0,0,0,0) 11%),
+    linear-gradient(to left, rgba(0,0,0,.05), rgba(0,0,0,0) 1.2%);
+}
+
+/* ---------- the turning leaf ---------- */
+.flipbook__leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  z-index: 4;
+  display: none;
+  transform-origin: 0 50%;                              /* the spine */
+  will-change: transform;
+  pointer-events: none;
+}
+.flipbook.is-turning .flipbook__leaf { display: block; }
+
+.flipbook__face {
+  position: absolute;
+  inset: 0;
+}
+.flipbook__face--front { border-radius: 0 var(--fb-radius) var(--fb-radius) 0; }
+.flipbook__face--back  { border-radius: var(--fb-radius) 0 0 var(--fb-radius); transform: scaleX(-1); opacity: 0; }
+
+.flipbook__gloss,
+.flipbook__curl {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+/* page turning away from the light: darker toward the spine */
+.flipbook__face--front .flipbook__gloss {
+  background: linear-gradient(to right, rgba(0,0,0,.34), rgba(0,0,0,.14) 40%, rgba(0,0,0,.08));
+}
+.flipbook__face--back .flipbook__gloss {
+  background: linear-gradient(to left, rgba(0,0,0,.34), rgba(0,0,0,.14) 40%, rgba(0,0,0,.08));
+}
+/* slight curl of the free edge: a soft highlight, then a darker rim */
+.flipbook__face--front .flipbook__curl {
+  background: linear-gradient(to right,
+    rgba(255,255,255,0) 48%, rgba(255,255,255,.22) 78%, rgba(255,255,255,.08) 90%,
+    rgba(0,0,0,.10) 96%, rgba(0,0,0,.26) 100%);
+}
+.flipbook__face--back .flipbook__curl {
+  background: linear-gradient(to left,
+    rgba(255,255,255,0) 48%, rgba(255,255,255,.22) 78%, rgba(255,255,255,.08) 90%,
+    rgba(0,0,0,.10) 96%, rgba(0,0,0,.26) 100%);
+}
+
+/* shadow thrown by the lifted leaf onto the pages below */
+.flipbook__cast {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+.flipbook.is-turning .flipbook__cast { display: block; }
+.flipbook__cast--l { left: 0; }
+.flipbook__cast--r { left: 50%; }
+.flipbook__cast > i {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.flipbook__cast--r > i {
+  left: 0;
+  transform-origin: 0 50%;
+  background: linear-gradient(to right, rgba(0,0,0,.42), rgba(0,0,0,.20) 22%, rgba(0,0,0,.06) 60%, rgba(0,0,0,0));
+}
+.flipbook__cast--l > i {
+  right: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(to left, rgba(0,0,0,.42), rgba(0,0,0,.20) 22%, rgba(0,0,0,.06) 60%, rgba(0,0,0,0));
+}
+
+/* ---------- one page at a time ---------- */
+.flipbook[data-mode="single"] .flipbook__page--l,
+.flipbook[data-mode="single"] .flipbook__bed--l,
+.flipbook[data-mode="single"] .flipbook__cast--l { display: none; }
+.flipbook[data-mode="single"] .flipbook__page--r,
+.flipbook[data-mode="single"] .flipbook__bed--r,
+.flipbook[data-mode="single"] .flipbook__cast--r,
+.flipbook[data-mode="single"] .flipbook__leaf { left: 0; width: 100%; }
+.flipbook[data-mode="single"] .flipbook__page--r,
+.flipbook[data-mode="single"] .flipbook__bed--r,
+.flipbook[data-mode="single"] .flipbook__face--front { border-radius: var(--fb-radius); }
+.flipbook[data-mode="single"] .flipbook__page--r::after,
+.flipbook[data-mode="single"] .flipbook__face--front::after { opacity: calc(var(--fb-gutter) / .18 * .45); }
+
+/* ---------- controls ---------- */
+.flipbook__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: var(--fb-gap);
+}
+.flipbook__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--fb-control-border);
+  border-radius: 50%;
+  background: var(--fb-control-bg);
+  color: var(--fb-control-fg);
+  cursor: pointer;
+  transition: background-color var(--dur-1, 120ms) var(--ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9)),
+              opacity var(--dur-1, 120ms) var(--ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9));
+}
+.flipbook__btn:hover:not(:disabled) { background: var(--fb-control-hover); }
+.flipbook__btn:focus-visible { outline: 2px solid var(--fb-focus); outline-offset: 2px; }
+.flipbook__btn:disabled { opacity: .32; cursor: default; }
+.flipbook__status {
+  margin: 0;
+  min-width: 10.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.flipbook__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flipbook__btn { transition: none; }
+}

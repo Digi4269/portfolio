@@ -1,0 +1,65 @@
+/* Home only: the Valheim icons on their table.
+   In the HTML the eleven icons lie in their places. js/home.js puts them on
+   one stack and deals them out while you scroll (only transform and opacity),
+   so without JS or with reduced motion you simply see the result. */
+
+/* the number lies right above the table, so you see it count while the icons are dealt */
+.project--valheim .project__number { align-self: end; }
+
+.table {
+  --gap: clamp(6px, 1.21vw, 16px);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap);
+  padding: var(--gap);
+  background: #18181c; border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(28, 15, 9, .2), 0 22px 36px -18px rgba(28, 15, 9, .42);
+}
+/* six bundles, and under them the five others, centred: no empty twelfth place */
+.table__place {
+  position: relative; display: block; grid-column: span 2; aspect-ratio: 1;
+  border-radius: 14%; background: #202025;
+}
+.table__place:nth-child(7) { grid-column: 2 / span 2; }
+
+.icon, .icon__shadow, .icon__face { position: absolute; inset: 0; display: block; border-radius: 14%; }
+.icon__shadow { background: #000; opacity: 0; }
+.icon__face { background: #0e0a08; }
+.icon__face img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.icon__name {
+  position: absolute; z-index: 1; left: 50%; bottom: 0; transform: translate(-50%, 50%);
+  padding: 5px 12px 6px; border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-size: 1rem; font-weight: 620; line-height: 1.25; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+/* each part its own layer while it moves: nothing is painted again in the air */
+.is-dealing :is(.icon, .icon__face) { will-change: transform; }
+.is-dealing .icon__shadow { will-change: transform, opacity; }
+
+@media (hover: hover) {
+  .table__place:hover { z-index: 40; }
+  .table__place:hover .icon__name { opacity: 1; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .icon__face { transition: transform 320ms var(--ease-expressive); }
+  .icon__shadow { transition: transform 320ms var(--ease-expressive), opacity 320ms var(--ease-productive); }
+  .icon__name { transition: opacity 160ms var(--ease-productive); }
+  .is-dealing :is(.icon__face, .icon__shadow) { transition: none; }
+  .table:not(.is-dealing) .table__place:hover .icon__face { transform: perspective(700px) translateY(-3%) rotateX(9deg) rotateY(-13deg) rotateZ(-2deg) scale(1.05); }
+  .table:not(.is-dealing) .table__place:nth-child(even):hover .icon__face { transform: perspective(700px) translateY(-3%) rotateX(9deg) rotateY(13deg) rotateZ(2deg) scale(1.05); }
+  .table:not(.is-dealing) .table__place:hover .icon__shadow { transform: translate(3%, 7%); opacity: .5; }
+}
+
+/* the counting number: the final value holds the width, the moving one lies on top */
+.tally { position: relative; display: inline-block; white-space: nowrap; }
+.tally__final { visibility: hidden; }
+.tally__live { position: absolute; inset: 0; contain: layout style; }
+.tally__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 880px) {
+  .project--valheim .project__text { order: -1; }
+  /* 4, 3 and 4: still eleven, without a gap, and large enough to recognise */
+  .table { grid-template-columns: repeat(8, minmax(0, 1fr)); --gap: 8px; }
+  .table__place:nth-child(7) { grid-column: span 2; }
+  .table__place:nth-child(5) { grid-column: 2 / span 2; }
+  .table__place:nth-child(8) { grid-column: 1 / span 2; }
+}

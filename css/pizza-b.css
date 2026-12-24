@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Wayland case page, version B of the pizza chain (only with ?pizza=b).
+   js/pizza-b.js draws the map and removes html.pizza-b when it cannot run,
+   and then version A shows as always.
+   ========================================================================== */
+.pizza-b .w-pizza { display: none; }
+html:not(.pizza-b) .pb { display: none; }
+
+/* the space is there before the map is, so nothing shifts */
+.pizza-b .w-diep__chain::before { content: ""; display: block; aspect-ratio: 800 / 746; }
+.pizza-b .w-diep__chain:has(.pb-stage)::before { display: none; }
+
+.pizza-b .w-diep__chain { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; }
+.pizza-b .w-diep__chain::before, .pb-stage { grid-column: 1 / -1; }
+.pizza-b .w-diep__chain figcaption { grid-column: 1; grid-row: 2; }
+.pizza-b .pb { display: contents; }
+.pb-stage {
+  position: relative; isolation: isolate;
+  container-type: inline-size;
+  width: 100%; aspect-ratio: 800 / 746;
+}
+.pb-stage img { display: block; width: 100%; height: auto; }
+.pb-roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pb-road { fill: none; stroke: #3a2a24; stroke-linecap: round; stroke-linejoin: round; }
+.pb-road__line { fill: none; stroke: rgb(245 239 233 / .26); }
+
+.pb-building, .pb-car, .pb-load { position: absolute; aspect-ratio: 1; }
+.pb-building { will-change: transform; }
+.pb-car, .pb-load { will-change: transform, opacity; }
+/* own layers. For the roads and the icon in the button this matters: a drawn shape
+   in one tile with the sunset of the section costs Edge a 150 ms frame, in the
+   middle of the wine chain */
+.pb-roads, .pb-order, .pb-name { will-change: transform; }
+.pb-car__body { display: block; }
+.pb-car__body, .pb-sails img, .pb-stage .pb-puff, .pb-order__full { will-change: transform, opacity; }
+.pb-load { z-index: 2000; }
+.pb-load img { position: absolute; inset: 0; }
+.pb-load .pb-load__art { inset: 11%; width: 78%; }
+
+.pb-name {
+  position: absolute; z-index: 1000;
+  transform: translateX(-50%);
+  font-size: var(--step--1); line-height: 1.2; font-weight: 600;
+  text-align: center; white-space: nowrap;
+  color: var(--on-night);
+}
+
+/* the sails lie in the plane of the mill's left wall */
+.pb-sails { position: absolute; left: 41.15%; top: 40.3%; width: 41.67%; margin: -20.83% 0 0 -20.83%; transform: matrix(1, .5, 0, 1, 0, 0); }
+.pb-stage .pb-puff { position: absolute; width: 5%; margin: -2.5%; opacity: 0; }
+
+/* what the kitchen needs, in the game's own dark chip */
+.pb-order {
+  position: absolute; z-index: 1000;
+  display: flex; gap: 10px;
+  padding: 8px 12px;
+  /* an image on purpose: rounded corners here cost Edge a 100 ms frame while the
+     round is playing, like the discs in version A */
+  background: url("../img/wayland/pizza-b/bestelling.webp") center / 100% 100% no-repeat;
+  transform: translate(-50%, -50%);
+}
+.pb-order__slot { position: relative; width: 40px; height: 40px; }
+.pb-order__slot img { position: absolute; inset: 0; }
+.pb-order__empty { opacity: .36; }
+.pb-order__full { opacity: 0; }
+
+
+@media (max-width: 880px) {
+  .pizza-b .w-diep__chain::before, .pb-stage { aspect-ratio: 350 / 456; }
+  .pizza-b .w-diep__chain figcaption { grid-column: 1 / -1; grid-row: 3; margin-top: 8px; }
+  .pb-name { font-size: 15px; }
+  .pb-order { gap: 6px; padding: 6px 8px; background-image: url("../img/wayland/pizza-b/bestelling-smal.webp"); }
+  .pb-order__slot { width: 26px; height: 26px; }
+}
+@media (forced-colors: active) { .pb-order { border: 1px solid CanvasText; } }

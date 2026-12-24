@@ -1,0 +1,578 @@
+/* ==========================================================================
+   swipe-demo.css — playable SwipeLibrary demo.
+   Sizes are the app's own points: 1u = 1/390 of the demo width (the app's
+   reference device is 390 pt wide), so the layout matches the real screens
+   at any phone size. Put it inside .iphone__screen and it fills the screen.
+
+   Theming (set on .swipe-demo or an ancestor):
+   --sd-keep, --sd-trash, --sd-undo, --sd-accent   action colours
+   --sd-font                                         font stack
+   --sd-radius                                       card corner radius
+   --sd-bg, --sd-surface, --sd-line, --sd-text, --sd-muted, --sd-focus
+   data-theme="light" switches to the app's light palette.
+   ========================================================================== */
+
+.swipe-demo {
+  --sd-keep: #4CD964;
+  --sd-trash: #FF3B30;
+  --sd-undo: #FFD60A;
+  --sd-accent: #5856D6;
+  --sd-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* dark theme (the app's DARK_THEME) */
+  --sd-bg: #111;
+  --sd-surface: #1c1c1e;
+  --sd-line: #333;
+  --sd-text: #fff;
+  --sd-muted: #888;
+  --sd-pill: #2a2548;
+  --sd-pill-text: #8f8df0;
+  --sd-alert: #2c2c2e;
+  --sd-link: #0A84FF;
+  --sd-scrim: rgba(0, 0, 0, .45);
+  --sd-card-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  background: var(--sd-bg);
+  color: var(--sd-text);
+  font-family: var(--sd-font);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+}
+.swipe-demo[data-theme="light"] {
+  --sd-bg: #f2f2f7;
+  --sd-surface: #fff;
+  --sd-line: #d1d1d6;
+  --sd-text: #000;
+  --sd-muted: #666;
+  --sd-pill: #e8e5f5;
+  --sd-pill-text: var(--sd-accent);
+  --sd-alert: #f2f2f4;
+  --sd-link: #007AFF;
+  --sd-scrim: rgba(0, 0, 0, .3);
+  --sd-card-shadow: 0 2px 12px rgba(0, 0, 0, .14);
+}
+/* inside the CSS phone from shared/devices.css: fill the screen exactly */
+.iphone__screen > .swipe-demo {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.swipe-demo *,
+.swipe-demo *::before,
+.swipe-demo *::after { box-sizing: border-box; }
+/* low-specificity resets, so the class rules below always win */
+.swipe-demo :where(p) { margin: 0; }
+.swipe-demo :where(button) { font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; }
+
+.sd__app {
+  --u: calc(100cqw / 390);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(var(--u) * 15);
+  line-height: 1.3;
+}
+.sd__main { position: relative; flex: 1; min-height: 0; }
+
+/* ---------- views ---------- */
+.sd__view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--u) * 54);              /* status bar / Dynamic Island */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-2, 200ms) linear, visibility 0s linear var(--dur-2, 200ms);
+}
+.sd__view.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-2, 200ms) linear, visibility 0s;
+}
+
+/* ---------- top row: counters ---------- */
+.sd__top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 10);
+  height: calc(var(--u) * 46);
+  padding: 0 calc(var(--u) * 20);
+  font-size: calc(var(--u) * 13);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sd__stats { display: flex; gap: calc(var(--u) * 14); }
+.sd__stat--keep { color: var(--sd-keep); }
+.sd__stat--trash { color: var(--sd-trash); }
+.sd__left {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+  padding: calc(var(--u) * 6) calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 14);
+  background: var(--sd-pill);
+  border: calc(var(--u) * 1.5) solid rgba(88, 86, 214, .19);
+  border-color: color-mix(in srgb, var(--sd-accent) 19%, transparent);
+  color: var(--sd-pill-text);
+  font-weight: 700;
+}
+.sd__left svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+
+/* ---------- card stack ---------- */
+.sd__stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: calc(var(--u) * 350);
+  margin: calc(var(--u) * 8) auto calc(var(--u) * 10);
+  border-radius: var(--sd-radius, calc(var(--u) * 20));
+  touch-action: pan-y;                            /* vertical swipes keep scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.sd__stack:focus-visible {
+  outline: calc(var(--u) * 3) solid var(--sd-focus, var(--sd-accent));
+  outline-offset: calc(var(--u) * 5);
+}
+.sd__base {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sd-surface);
+  box-shadow: var(--sd-card-shadow);
+  transition: opacity var(--dur-2, 200ms) linear;
+}
+.sd__card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sd-radius, calc(var(--u) * 20));
+  background: var(--sd-surface);
+  box-shadow: var(--sd-card-shadow);
+  touch-action: pan-y;
+  cursor: grab;
+  backface-visibility: hidden;
+}
+.sd__card.is-next { z-index: 1; cursor: default; }
+.sd__card.is-top { z-index: 2; will-change: transform; }
+.sd__card.is-flying { z-index: 3; pointer-events: none; will-change: transform; }
+.sd__stack.is-dragging,
+.sd__card.is-dragging { cursor: grabbing; }
+
+.sd__card-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  transform: translateZ(0);                       /* keep the rounded clip on the GPU layer */
+}
+.sd__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* stamp + tint, opacity driven by the drag distance */
+.sd__ov {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.sd__ov--keep {
+  color: var(--sd-keep);
+  background: rgba(76, 217, 100, .15);
+  background: color-mix(in srgb, var(--sd-keep) 15%, transparent);
+}
+.sd__ov--trash {
+  color: var(--sd-trash);
+  background: rgba(255, 59, 48, .15);
+  background: color-mix(in srgb, var(--sd-trash) 15%, transparent);
+}
+.sd__badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 8) calc(var(--u) * 20);
+  border: calc(var(--u) * 4) solid currentColor;
+  border-radius: calc(var(--u) * 12);
+  transform: rotate(15deg);
+}
+.sd__ov--trash .sd__badge { transform: rotate(-15deg); }
+.sd__badge-t {
+  font-size: calc(var(--u) * 48);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: calc(var(--u) * 4);
+  margin-right: calc(var(--u) * -4);              /* letter-spacing trails the last letter */
+  white-space: nowrap;
+}
+.sd__badge-n {
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 22);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sd__pill {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 12);
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--u) * 20);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: calc(var(--u) * 4) calc(var(--u) * 12);
+  border-radius: calc(var(--u) * 10);
+  background: rgba(0, 0, 0, .5);
+  color: rgba(255, 255, 255, .85);
+  font-size: calc(var(--u) * 11);
+  font-weight: 500;
+}
+
+/* "Helemaal klaar!" under the last card */
+.sd__finished {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--u) * 20);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-2, 200ms) linear, visibility 0s linear var(--dur-2, 200ms);
+}
+.sd__stack.is-finished .sd__base { opacity: 0; }
+.sd__stack.is-finished .sd__finished {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-3, 320ms) linear var(--dur-1, 120ms), visibility 0s;
+}
+.sd__h1 {
+  font-size: calc(var(--u) * 28);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: calc(var(--u) * 12);
+}
+.sd__msg {
+  color: var(--sd-muted);
+  font-size: calc(var(--u) * 16);
+  line-height: 1.5;
+}
+.sd__sum {
+  display: flex;
+  gap: calc(var(--u) * 30);
+  margin-top: calc(var(--u) * 30);
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- action buttons ---------- */
+.sd__actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--u) * 20);
+  padding: calc(var(--u) * 4) 0 calc(var(--u) * 10);
+}
+.sd__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(var(--u) * 80);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sd__btn--trash { color: var(--sd-trash); }
+.sd__btn--undo { color: var(--sd-undo); }
+.sd__btn--keep { color: var(--sd-keep); }
+.sd__circle {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 72);
+  height: calc(var(--u) * 72);
+  border-radius: 50%;
+  border: calc(var(--u) * 2) solid currentColor;
+  background: rgba(127, 127, 127, .1);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  transition:
+    opacity var(--dur-1, 120ms) var(--ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9)),
+    background-color var(--dur-1, 120ms) var(--ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9));
+}
+.sd__btn--undo .sd__circle { width: calc(var(--u) * 56); height: calc(var(--u) * 56); }
+.sd__circle svg { width: calc(var(--u) * 28); height: calc(var(--u) * 28); }
+.sd__btn--undo .sd__circle svg { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
+.sd__label {
+  position: relative;
+  margin-top: calc(var(--u) * 5);
+  text-transform: uppercase;                      /* the app's WEG / ONGEDAAN / BEWAREN */
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  letter-spacing: calc(var(--u) * .5);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .sd__btn:not(:disabled):hover .sd__circle { background: color-mix(in srgb, currentColor 18%, transparent); }
+}
+.sd__btn:not(:disabled):active .sd__circle { opacity: .7; }      /* TouchableOpacity activeOpacity .7 */
+.sd__btn:disabled { cursor: default; opacity: .4; }
+.sd__btn:focus { outline: none; }
+/* ring stays within the 5 pt gap above the label */
+.sd__btn:focus-visible .sd__circle {
+  box-shadow: 0 0 0 calc(var(--u) * 2) var(--sd-bg), 0 0 0 calc(var(--u) * 4.5) var(--sd-focus, currentColor);
+}
+
+/* ---------- Prullenbak ---------- */
+.sd__view--trash { padding-top: calc(var(--u) * 67); }
+.sd__head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 20) calc(var(--u) * 22);
+}
+.sd__title {
+  font-size: calc(var(--u) * 28);
+  font-weight: 800;
+  line-height: 1.2;
+  outline: none;
+}
+.sd__sub {
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 14);
+  font-variant-numeric: tabular-nums;
+}
+.sd__outline {
+  flex: none;
+  margin-top: calc(var(--u) * 6);
+  padding: calc(var(--u) * 5) calc(var(--u) * 12);
+  border: calc(var(--u) * 1.5) solid var(--sd-accent);
+  border-radius: calc(var(--u) * 8);
+  background: none;
+  color: var(--sd-pill-text);
+  font-size: calc(var(--u) * 16);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.sd__grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding: 0 0 calc(var(--u) * 100);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.sd__grid[hidden], .sd__empty[hidden], .sd__delete[hidden] { display: none; }
+.sd__thumb {
+  aspect-ratio: 1;
+  border-radius: calc(var(--u) * 4);
+  overflow: hidden;
+  background: var(--sd-surface);
+}
+.sd__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sd__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--u) * 40) calc(var(--u) * 60);
+  text-align: center;
+}
+.sd__h2 {
+  font-size: calc(var(--u) * 24);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: calc(var(--u) * 8);
+}
+.sd__empty .sd__msg { font-size: calc(var(--u) * 15); }
+.sd__restart {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 24);
+  padding: calc(var(--u) * 14) calc(var(--u) * 24);
+  border: calc(var(--u) * 1) solid var(--sd-accent);
+  border-radius: calc(var(--u) * 14);
+  background: none;
+  color: var(--sd-pill-text);
+  font-size: calc(var(--u) * 16);
+  font-weight: 700;
+  cursor: pointer;
+}
+.sd__restart svg { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+.sd__delete {
+  position: absolute;
+  left: calc(var(--u) * 20);
+  right: calc(var(--u) * 20);
+  bottom: calc(var(--u) * 30);
+  padding: calc(var(--u) * 16);
+  border: 0;
+  border-radius: calc(var(--u) * 14);
+  background: var(--sd-trash);
+  color: #fff;
+  font-size: calc(var(--u) * 15);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 20) rgba(0, 0, 0, .25);
+}
+.sd__outline, .sd__restart, .sd__delete, .sd__tab, .sd__alert-btn {
+  transition: opacity var(--dur-1, 120ms) var(--ease-productive, cubic-bezier(0.2, 0, 0.38, 0.9));
+}
+.sd__outline:active, .sd__restart:active, .sd__delete:active, .sd__tab:active { opacity: .7; }
+.sd__outline:focus, .sd__restart:focus, .sd__delete:focus, .sd__tab:focus, .sd__alert-btn:focus { outline: none; }
+.sd__outline:focus-visible, .sd__restart:focus-visible, .sd__delete:focus-visible, .sd__tab:focus-visible {
+  outline: calc(var(--u) * 3) solid var(--sd-focus, var(--sd-accent));
+  outline-offset: calc(var(--u) * 3);
+  border-radius: calc(var(--u) * 8);
+}
+
+/* ---------- tab bar ---------- */
+.sd__tabs {
+  flex: none;
+  display: flex;
+  height: calc(var(--u) * 85);                    /* 51 + home indicator inset */
+  padding: calc(var(--u) * 8) 0 calc(var(--u) * 34);
+  background: var(--sd-surface);
+  border-top: max(1px, calc(var(--u) * .5)) solid var(--sd-line);
+}
+.sd__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sd-muted);
+  font-size: calc(var(--u) * 10);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sd__tab[aria-current="page"] { color: var(--sd-text); }
+.sd__tab--inert { cursor: default; }
+.sd__tab svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.sd__home {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 8);
+  width: calc(var(--u) * 134);
+  height: calc(var(--u) * 5);
+  border-radius: 99px;
+  transform: translateX(-50%);
+  background: var(--sd-text);
+  pointer-events: none;
+}
+
+/* ---------- confirmation alert ---------- */
+.sd__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: var(--sd-scrim);
+}
+.sd__scrim[hidden] { display: none; }
+.sd__alert {
+  width: calc(var(--u) * 270);
+  border-radius: calc(var(--u) * 14);
+  overflow: hidden;
+  background: var(--sd-alert);
+  color: var(--sd-text);
+  text-align: center;
+  box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 40) rgba(0, 0, 0, .35);
+}
+.sd__alert-body { padding: calc(var(--u) * 19) calc(var(--u) * 16) calc(var(--u) * 18); }
+.sd__alert-title { font-size: calc(var(--u) * 17); font-weight: 600; line-height: 1.3; }
+.sd__alert-msg { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 13); line-height: 1.35; }
+.sd__alert-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: max(1px, calc(var(--u) * .5)) solid var(--sd-line);
+}
+.sd__alert-btn {
+  min-height: calc(var(--u) * 44);
+  padding: calc(var(--u) * 10) calc(var(--u) * 8);
+  border: 0;
+  background: none;
+  font-size: calc(var(--u) * 17);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sd__alert-btn + .sd__alert-btn { border-left: max(1px, calc(var(--u) * .5)) solid var(--sd-line); }
+/* long labels: stacked like iOS, the destructive action on top and cancel last */
+.sd__alert-btns--stack { grid-template-columns: 1fr; }
+.sd__alert-btns--stack .sd__alert-btn + .sd__alert-btn {
+  border-left: 0;
+  border-top: max(1px, calc(var(--u) * .5)) solid var(--sd-line);
+}
+.sd__alert-btn--cancel { color: var(--sd-link); font-weight: 600; }
+.sd__alert-btn--destructive { color: var(--sd-trash); }
+.sd__alert-btn:active { background: rgba(127, 127, 127, .18); }
+.sd__alert-btn:focus-visible { background: rgba(127, 127, 127, .22); box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--sd-focus, var(--sd-link)); }
+
+.sd__sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- reduced motion: no tilt, no fly, short fades only ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sd__view, .sd__view.is-active, .sd__finished, .sd__stack.is-finished .sd__finished {
+    transition-duration: var(--dur-1, 120ms), 0s;
+    transition-delay: 0s;
+  }
+}

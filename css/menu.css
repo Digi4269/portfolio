@@ -1,0 +1,166 @@
+/* ==========================================================================
+   The Projecten menu. Opening it unfolds the header into a stage in the
+   colour of the PROJECTEN scene on home. The four projects come in from the
+   top edge as the objects they are. js/menu.js builds the markup, the first
+   time somebody goes for Projecten. Without JS it is a plain link to #projecten.
+
+   .menu          clips, and comes down from the top edge
+   .menu__stage   moves the other way by the same amount, so the content
+                  stands still while the edge travels past it
+
+   The stage is not a part of the header: it lies fixed at the top of the
+   window, one step under the header, and both moving parts keep a layer of
+   their own, open or closed. Inside the sticky header, and drawn as a part of
+   it once the slide was over, Safari (iPhone and Mac) stopped showing it.
+   ========================================================================== */
+
+.site-header.is-menu, .site-header.is-sticky.is-menu { z-index: 30; color: var(--night); --focus: var(--night); --link: var(--night); --link-hover: var(--night); }
+/* while the stage folds up again, the name and the menu stay on top of it */
+.site-header.is-menu-out, .site-header.is-sticky.is-menu-out { z-index: 30; }
+
+/* Projecten itself: a link in the HTML, a button once the script runs */
+.nav button.nav__work {
+  appearance: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none;
+  padding: 6px 0; margin-block: -6px -8px; font: inherit; line-height: 1.09; font-weight: 560; color: inherit; white-space: nowrap; cursor: pointer;
+}
+.nav button.nav__work:is(:hover, [aria-expanded="true"], [aria-current]) { border-bottom-color: currentColor; }
+@media (scripting: enabled) {
+  .nav__work::after {
+    content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .5em;
+    border: solid currentColor; border-width: 0 2px 2px 0;
+    transform: translateY(-.2em) rotate(45deg);
+  }
+  .nav__work[aria-expanded="true"]::after { transform: translateY(.04em) rotate(225deg); }
+}
+
+.menu {
+  position: fixed; z-index: 29; inset: 0 0 auto;
+  overflow: hidden; visibility: hidden;
+  color: var(--night);
+}
+.menu.is-open { visibility: visible; }
+.menu__stage {
+  padding: clamp(84px, 11svh, 112px) var(--gutter) clamp(22px, 3.4svh, 36px);
+  background: var(--haze);
+}
+@media (min-width: 881px) {
+  /* translate3d and will-change, also when it stands still: the layer never goes away */
+  .menu { transform: translate3d(0, -101%, 0); will-change: transform; }
+  .menu.is-open { transform: translate3d(0, 0, 0); }
+  .menu__stage { transform: translate3d(0, 101%, 0); will-change: transform; }
+  .menu.is-open .menu__stage { transform: translate3d(0, 0, 0); }
+  /* the bar and the coloured rule of a case page make way, until the stage is gone again */
+  .site-header:is(.is-menu, .is-menu-out), .site-header.is-sticky:is(.is-menu, .is-menu-out) { background: none; border-color: transparent; }
+  .site-header.is-sticky:is(.is-menu, .is-menu-out)::before { opacity: 0; transition: none; }
+}
+
+/* .nav styles its own list and links, so these are set back here (two classes, to win from it) */
+.menu .menu__list {
+  list-style: none; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0;
+}
+.menu .menu__item {
+  display: grid; grid-template-rows: clamp(210px, 40svh, 380px) auto minmax(1.5em, auto); justify-items: center;
+  padding: 0; border: 0; color: var(--night); text-decoration: none; white-space: nowrap;
+}
+.menu__drop { display: block; align-self: end; }
+.menu__obj { position: relative; display: grid; justify-items: center; }
+.menu__obj img { position: relative; width: auto; max-width: none; height: calc(clamp(210px, 40svh, 380px) * var(--h, .9)); transform-origin: 50% 100%; }
+/* where it stands on the floor of the stage */
+.menu__obj::before {
+  content: ""; position: absolute; left: 50%; bottom: -3%; width: 104%; height: 13%;
+  transform: translateX(-50%);
+  background: url("../img/menu/schaduw.webp") 50% 50% / 100% 100% no-repeat;   /* a picture: cold gradient shaders cost the first opening a hitch */
+}
+
+.menu__obj--valheim::before { bottom: 2%; height: 30%; }
+.menu__obj--sensa { --h: .92; }
+.menu__obj--valheim { --h: .7; }
+
+.menu__name {
+  margin-top: clamp(16px, 2.6svh, 28px);
+  font-size: min(2.45vw, 3.1rem); font-stretch: var(--wide); font-weight: 820;
+  letter-spacing: -0.02em; line-height: 1.08;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: .07em; text-underline-offset: .14em;
+}
+.menu__item:is(:hover, :focus-visible) .menu__name, .menu__item[aria-current] .menu__name { text-decoration-color: currentColor; }
+.menu__here { margin-top: 10px; font-size: var(--step--1); font-weight: 640; }
+.menu .menu__all {
+  display: inline-block; margin-top: 12px; padding-block: 10px; border: 0;
+  font-weight: 640; color: var(--night); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .2em;
+}
+.menu .menu__all:hover { text-decoration-thickness: .13em; }
+
+/* the one you point at comes forward, the others make room and step back into the haze */
+@media (min-width: 881px) {
+  .menu__item:is(:hover, :focus-visible) img { transform: scale(1.13); }
+  .menu__list:has(.menu__item:is(:hover, :focus-visible)) .menu__item:not(:hover, :focus-visible) img { transform: scale(.86); opacity: .62; }
+  .menu__li:has(.menu__item:is(:hover, :focus-visible)) ~ .menu__li .menu__obj { translate: 22px 0; }
+  .menu__li:has(~ .menu__li .menu__item:is(:hover, :focus-visible)) .menu__obj { translate: -22px 0; }
+}
+
+/* phones: one row per project, the whole row is the target */
+@media (max-width: 880px) {
+  /* a full screen of its own that fades in. No sliding, and always its own layer:
+     an iPhone dropped the sliding version from the screen once it stood still. */
+  .menu, .page-case .menu {
+    position: fixed; z-index: 29; inset: 0; top: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background: var(--haze); opacity: 0; transform: translateZ(0);
+  }
+  .menu.is-open { opacity: 1; transform: translateZ(0); }
+  .menu .menu__stage, .menu.is-open .menu__stage { transform: none; }
+  html:has(.menu.is-open) { overflow: hidden; }
+  /* the bar stays readable when the list scrolls under it on a small phone */
+  .site-header.is-sticky.is-menu::before { opacity: 1; background: var(--haze); transition: none; }
+  .site-header.is-menu { border-color: transparent; }
+  .menu__stage { min-height: 100%; box-sizing: border-box; padding-top: 124px; padding-bottom: 20px; display: flex; flex-direction: column; }
+  .menu .menu__list { grid-template-columns: minmax(0, 1fr); flex: 1; }
+  .menu__li { display: grid; }
+  .menu .menu__item {
+    grid-template-columns: minmax(0, 1fr) 30%; grid-template-rows: 1fr 1fr;
+    column-gap: 10px; justify-items: start; min-height: 112px; white-space: normal;
+  }
+  .menu__name { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0; font-size: min(6.5vw, 3.2rem); font-stretch: 98%; line-height: 1.02; white-space: nowrap; }   /* one line, also for the longest name */
+  .menu__item[aria-current] .menu__name { grid-row: 1; align-self: end; }
+  .menu__here { grid-column: 1; grid-row: 2; }
+  .menu__here:empty { display: none; }
+  .menu__drop { grid-column: 2; grid-row: 1 / span 2; justify-self: center; align-self: center; }
+  .menu__obj img { height: calc(clamp(112px, 17svh, 190px) * var(--h, .9)); }
+  .menu__obj--valheim { --h: .56; }
+  .menu .menu__all { align-self: start; padding-block: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* closing: quick, all at once */
+  .menu, .menu__stage { transition: transform 260ms var(--ease-expressive), visibility 0s 260ms; }
+  .menu.is-open, .menu.is-open .menu__stage { transition: transform 460ms cubic-bezier(.22, .8, .24, 1), visibility 0s; }
+  .site-header.is-menu .wordmark, .site-header.is-menu .nav { transition: color var(--dur-1); }
+  .nav__work::after { transition: transform var(--dur-3) var(--ease-productive); }
+  @media (max-width: 880px) {
+    .menu { transition: opacity 160ms linear, visibility 0s 160ms; }
+    .menu.is-open { transition: opacity 180ms linear, visibility 0s; }
+    .menu .menu__stage, .menu.is-open .menu__stage { transition: none; }
+  }
+
+  /* the objects drop in after each other */
+  .menu__drop { transform: translateY(-135%); transition: transform 0s 260ms; }
+  .is-open .menu__drop { transform: none; transition: transform 620ms cubic-bezier(.2, .9, .25, 1.04) calc(60ms + var(--i) * 65ms); }
+  .menu__obj, .menu__obj img { transition: translate 320ms var(--ease-productive), transform 320ms cubic-bezier(.2, .8, .3, 1), opacity 320ms linear; }
+  .menu__name { transition: text-decoration-color var(--dur-2); }
+
+  /* leaving through the menu: the object flies to the next page (js/site.js
+     names it), the stage folds up behind it */
+  ::view-transition-old(menu-stage) { animation: menu-fold 460ms cubic-bezier(.5, 0, .2, 1) both; mix-blend-mode: normal; }
+  /* a magazine becomes a cover, a laptop becomes a banner: keep the object whole and swap quickly */
+  .vt-from-menu::view-transition-old(vt-swipelibrary),
+  .vt-from-menu::view-transition-old(vt-wayland),
+  .vt-from-menu::view-transition-old(vt-sensa),
+  .vt-from-menu::view-transition-old(vt-valheim) { object-fit: contain; animation-duration: 300ms; }
+  .vt-from-menu::view-transition-new(vt-swipelibrary),
+  .vt-from-menu::view-transition-new(vt-wayland),
+  .vt-from-menu::view-transition-new(vt-sensa),
+  .vt-from-menu::view-transition-new(vt-valheim) { animation-duration: 300ms; }
+}
+@keyframes menu-fold { to { transform: translateY(-101%); } }
+
+@media (forced-colors: active) { .menu__stage { border-bottom: 2px solid CanvasText; } }
+@media print { .menu { display: none; } }

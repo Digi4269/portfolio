@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Motion, loaded only with (prefers-reduced-motion: no-preference).
+   The site is complete without this file.
+   One signature from A (the swipe), one from C (the object you click flies
+   into the next page). Everything else is feedback.
+   ========================================================================== */
+
+/* page to page (base rules in shared/components/transitions.css): the
+   object you clicked becomes the case hero, the rest of the page sinks away */
+.site-header { view-transition-name: site-header; }
+
+::view-transition-group(vt-swipelibrary),
+::view-transition-group(vt-wayland),
+::view-transition-group(vt-sensa),
+::view-transition-group(vt-valheim) {
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.22, 0.12, 0.1, 1);
+}
+::view-transition-old(vt-swipelibrary), ::view-transition-new(vt-swipelibrary),
+::view-transition-old(vt-wayland), ::view-transition-new(vt-wayland),
+::view-transition-old(vt-sensa), ::view-transition-new(vt-sensa),
+::view-transition-old(vt-valheim), ::view-transition-new(vt-valheim) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 720ms;
+}
+/* the page you leave dims and sinks a little, the new one rises out of it */
+::view-transition-old(root) { animation: ab-root-out 420ms cubic-bezier(0.4, 0.14, 0.3, 1) both; }
+::view-transition-new(root) { animation: ab-root-in 520ms cubic-bezier(0.2, 0, 0.2, 1) 120ms both; }
+@keyframes ab-root-out { to { opacity: 0; transform: scale(.985); filter: brightness(.86); } }
+@keyframes ab-root-in { from { opacity: 0; transform: translateY(18px); } }
+
+/* feedback on operable things */
+a, .action, .jump a, .nav a {
+  transition:
+    color var(--dur-1) var(--ease-productive),
+    background-color var(--dur-1) var(--ease-productive),
+    border-color var(--dur-1) var(--ease-productive),
+    box-shadow var(--dur-2) var(--ease-productive),
+    text-decoration-color var(--dur-1) var(--ease-productive);
+}
+.action:active, .jump a:active { transform: scale(.98); }
+
+.next__title { transition: color var(--dur-2) var(--ease-productive), text-decoration-color var(--dur-2) var(--ease-productive); }
+
+/* ---------- home: the light moves (js/home.js sets the numbers) ---------- */
+.home-motion .project::before { will-change: transform; }
+
+/* SwipeLibrary: three screens come in as one stack and fan out */
+@media (min-width: 881px) {
+  .home-motion .phones .iphone { transform-origin: 50% 92%; will-change: transform; }
+  .home-motion .phones .iphone:nth-child(2) { position: relative; z-index: 1; transform: translateY(calc((1 - var(--fan, 1)) * -14px)); }
+  .home-motion .phones .iphone:nth-child(1) {
+    transform: translateX(calc((1 - var(--fan, 1)) * (82% + clamp(16px, 2.6vw, 40px)))) rotate(calc((1 - var(--fan, 1)) * -9deg));
+  }
+  .home-motion .phones .iphone:nth-child(3) {
+    transform: translateX(calc((1 - var(--fan, 1)) * (-82% - clamp(16px, 2.6vw, 40px)))) rotate(calc((1 - var(--fan, 1)) * 9deg));
+  }
+}

@@ -1,0 +1,63 @@
+/* ==========================================================================
+   transitions.css — cross-document view transitions (multi-page site).
+
+   Load this file on EVERY page (both the page you leave and the page you
+   land on must opt in). Same-origin only, which GitHub Pages is.
+   Browsers without support, and visitors who prefer reduced motion, get a
+   normal instant page load: everything sits inside the media query.
+
+   1. Root: a calm crossfade with a small rise of the new page (320 ms).
+   2. Shared element ("signature"): give the home-page project image and the
+      case-study hero image the SAME view-transition-name, unique per page:
+
+        index.html
+          <a href="swipelibrary.html" class="project">
+            <img src="…" alt="…" style="view-transition-name: vt-swipelibrary">
+          </a>
+        swipelibrary.html
+          <img class="case-hero" src="…" alt="…" style="view-transition-name: vt-swipelibrary">
+
+      Add class="vt-media" to both images for the cover-fit morph below
+      (it keeps the image from stretching when the two aspect ratios differ).
+      Names in use: vt-swipelibrary, vt-sct, vt-magazine, vt-<project>.
+   3. Optional: keep the header still while the page changes:
+        <header style="view-transition-name: site-header">
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* 1. root */
+  ::view-transition-old(root) {
+    animation: vt-root-out var(--dur-3, 320ms) var(--ease-expressive, cubic-bezier(0.4, 0.14, 0.3, 1)) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-root-in var(--dur-3, 320ms) var(--ease-expressive, cubic-bezier(0.4, 0.14, 0.3, 1)) both;
+  }
+
+  /* 2. shared elements: every named group moves on the same calm curve */
+  ::view-transition-group(*) {
+    animation-duration: var(--dur-3, 320ms);
+    animation-timing-function: var(--ease-expressive, cubic-bezier(0.4, 0.14, 0.3, 1));
+  }
+  .vt-media { view-transition-class: vt-media; }
+  ::view-transition-old(*.vt-media),
+  ::view-transition-new(*.vt-media) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+  /* 3. a named header stays put */
+  ::view-transition-group(site-header) { animation: none; }
+  ::view-transition-old(site-header) { display: none; }
+  ::view-transition-new(site-header) { animation: none; }
+}
+
+@keyframes vt-root-out {
+  to { opacity: 0; }
+}
+@keyframes vt-root-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
